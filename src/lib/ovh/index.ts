@@ -29,7 +29,7 @@ function getClient() {
     appKey: process.env.OVH_APP_KEY as string,
     appSecret: process.env.OVH_APP_SECRET as string,
     consumerKey: process.env.OVH_CONSUMER_KEY as string,
-    timeout: 30_000,
+    timeout: 15_000,
   });
   return cachedClient;
 }
@@ -48,12 +48,23 @@ export class OvhApiError extends Error {
 async function ovhRequest<T>(
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
-  data?: Record<string, unknown>
+  data?: Record<string, unknown>,
+  signal?: AbortSignal
 ): Promise<T> {
   try {
     const client = getClient();
-    const result = await client.requestPromised(method, path, data ?? {});
-    return result as T;
+    const promise = client.requestPromised(method, path, data ?? {}) as Promise<T>;
+
+    if (!signal) return promise;
+
+    return Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        const abortHandler = () => reject(new OvhApiError('OVH request aborted', 499));
+        signal.addEventListener('abort', abortHandler, { once: true });
+        promise.finally(() => signal.removeEventListener('abort', abortHandler));
+      }),
+    ]);
   } catch (error) {
     const ovhError = error as { message?: string; statusCode?: number; response?: { message?: string; statusCode?: number } };
     const message = ovhError.response?.message ?? ovhError.message ?? 'OVH API error';
@@ -62,15 +73,16 @@ async function ovhRequest<T>(
   }
 }
 
-export async function getVpsDetails(serviceName: string): Promise<OVH.VPS> {
-  return ovhRequest<OVH.VPS>('GET', '/vps/' + encodeURIComponent(serviceName));
+export async function getVpsDetails(serviceName: string, signal?: AbortSignal): Promise<OVH.VPS> {
+  return ovhRequest<OVH.VPS>('GET', '/vps/' + encodeURIComponent(serviceName), undefined, signal);
 }
 
 export async function getVpsMetrics(
   serviceName: string,
-  period: OVH.MonitoringPeriod = 'lastday'
+  period: OVH.MonitoringPeriod = 'lastday',
+  signal?: AbortSignal
 ): Promise<{ cpu: OVH.MetricPoint[]; memory: OVH.MetricPoint[]; disk: OVH.DiskMonitoring }> {
-  const disks = await ovhRequest<number[]>('GET', '/vps/' + encodeURIComponent(serviceName) + '/disks');
+  const disks = await ovhRequest<number[]>('GET', '/vps/' + encodeURIComponent(serviceName) + '/disks', undefined, signal);
   if (disks.length === 0) {
     throw new OvhApiError('No disks found for VPS', 404);
   }
@@ -78,25 +90,27 @@ export async function getVpsMetrics(
   const monitoring = await ovhRequest<OVH.DiskMonitoring>(
     'GET',
     '/vps/' + encodeURIComponent(serviceName) + '/disks/' + diskId + '/monitoring',
-    { period }
+    { period },
+    signal
   );
   return { cpu: [], memory: [], disk: monitoring };
 }
 
 export async function controlVps(
   serviceName: string,
-  action: 'start' | 'stop' | 'reboot'
+  action: 'start' | 'stop' | 'reboot',
+  signal?: AbortSignal
 ): Promise<OVH.Task> {
-  return ovhRequest<OVH.Task>('POST', '/vps/' + encodeURIComponent(serviceName) + '/' + action);
+  return ovhRequest<OVH.Task>('POST', '/vps/' + encodeURIComponent(serviceName) + '/' + action, undefined, signal);
 }
 
-export async function reinstallVps(serviceName: string, templateId: number): Promise<OVH.Task> {
+export async function reinstallVps(serviceName: string, templateId: number, signal?: AbortSignal): Promise<OVH.Task> {
   const payload: OVH.ReinstallRequest = {
     templateId,
     doNotSendPassword: true,
     language: 'en',
   };
-  return ovhRequest<OVH.Task>('POST', '/vps/' + encodeURIComponent(serviceName) + '/reinstall', payload as unknown as Record<string, unknown>);
+  return ovhRequest<OVH.Task>('POST', '/vps/' + encodeURIComponent(serviceName) + '/reinstall', payload as unknown as Record<string, unknown>, signal);
 }
 
 export interface ProvisionVpsParams {
@@ -112,40 +126,42 @@ export interface ProvisionVpsResult {
   taskId: number;
 }
 
-export async function provisionNewVps(params: ProvisionVpsParams): Promise<ProvisionVpsResult> {
+export async function provisionNewVps(params: ProvisionVpsParams, signal?: AbortSignal): Promise<ProvisionVpsResult> {
   const { ovhPlanCode, hostname, datacenter = 'GRA' } = params;
 
-  const cart = await ovhRequest<{ cartId: string }>('POST', '/order/cart', { ovhSubsidiary: 'FR' });
-  await ovhRequest('POST', '/order/cart/' + encodeURIComponent(cart.cartId) + '/assign', {});
+  const cart = await ovhRequest<{ cartId: string }>('POST', '/order/cart', { ovhSubsidiary: 'FR' }, signal);
+  await ovhRequest('POST', '/order/cart/' + encodeURIComponent(cart.cartId) + '/assign', {}, signal);
   const item = await ovhRequest<{ itemId: number }>(
     'POST',
     '/order/cart/' + encodeURIComponent(cart.cartId) + '/vps',
-    { planCode: ovhPlanCode, duration: 'P1M', pricingMode: 'default', quantity: 1 }
+    { planCode: ovhPlanCode, duration: 'P1M', pricingMode: 'default', quantity: 1 },
+    signal
   );
-  await ovhRequest('POST', '/order/cart/' + encodeURIComponent(cart.cartId) + '/item/' + item.itemId + '/configuration', { label: 'vps_datacenter', value: datacenter });
-  await ovhRequest('POST', '/order/cart/' + encodeURIComponent(cart.cartId) + '/item/' + item.itemId + '/configuration', { label: 'vps_displayname', value: hostname });
+  await ovhRequest('POST', '/order/cart/' + encodeURIComponent(cart.cartId) + '/item/' + item.itemId + '/configuration', { label: 'vps_datacenter', value: datacenter }, signal);
+  await ovhRequest('POST', '/order/cart/' + encodeURIComponent(cart.cartId) + '/item/' + item.itemId + '/configuration', { label: 'vps_displayname', value: hostname }, signal);
   const checkout = await ovhRequest<{ orderId: number; url: string }>(
     'POST',
     '/order/cart/' + encodeURIComponent(cart.cartId) + '/checkout',
-    { autoPayWithPreferredPaymentMethod: true, waiveRetractationPeriod: true }
+    { autoPayWithPreferredPaymentMethod: true, waiveRetractationPeriod: true },
+    signal
   );
   return { serviceName: hostname, orderId: checkout.orderId, taskId: 0 };
 }
 
-export async function getVpsServiceInfo(serviceName: string): Promise<OVH.Service> {
-  return ovhRequest<OVH.Service>('GET', '/vps/' + encodeURIComponent(serviceName) + '/serviceInfos');
+export async function getVpsServiceInfo(serviceName: string, signal?: AbortSignal): Promise<OVH.Service> {
+  return ovhRequest<OVH.Service>('GET', '/vps/' + encodeURIComponent(serviceName) + '/serviceInfos', undefined, signal);
 }
 
-export async function disableVpsAutoRenew(serviceName: string): Promise<void> {
+export async function disableVpsAutoRenew(serviceName: string, signal?: AbortSignal): Promise<void> {
   await ovhRequest('PUT', '/vps/' + encodeURIComponent(serviceName) + '/serviceInfos', {
     renew: { automatic: false },
-  });
+  }, signal);
 }
 
-export async function listVps(): Promise<string[]> {
-  return ovhRequest<string[]>('GET', '/vps');
+export async function listVps(signal?: AbortSignal): Promise<string[]> {
+  return ovhRequest<string[]>('GET', '/vps', undefined, signal);
 }
 
-export async function getVpsTemplates(serviceName: string): Promise<OVH.Template[]> {
-  return ovhRequest<OVH.Template[]>('GET', '/vps/' + encodeURIComponent(serviceName) + '/templates');
+export async function getVpsTemplates(serviceName: string, signal?: AbortSignal): Promise<OVH.Template[]> {
+  return ovhRequest<OVH.Template[]>('GET', '/vps/' + encodeURIComponent(serviceName) + '/templates', undefined, signal);
 }

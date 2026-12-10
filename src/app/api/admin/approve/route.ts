@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { adminApproveSchema } from '@/lib/validations';
 import { validateSchema } from '@/lib/validations';
-import { provisionNewVps, disableVpsAutoRenew, getVpsDetails, OvhApiError } from '@/lib/ovh';
+import { provisionNewVps, disableVpsAutoRenew, getVpsDetails, OvhApiError, listVps } from '@/lib/ovh';
 
 export async function POST(request: NextRequest) {
   const supabase = createClient();
@@ -148,19 +148,59 @@ export async function POST(request: NextRequest) {
 
       osName = vpsDetails.model?.offer ?? order.os_template;
     } else {
-      const provisionResult = await provisionNewVps({
-        ovhPlanCode: plan.ovh_plan_code,
-        osTemplate: order.os_template,
-        hostname: order.hostname,
-        datacenter: 'GRA',
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 120_000);
 
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+      try {
+        const provisionResult = await provisionNewVps({
+          ovhPlanCode: plan.ovh_plan_code,
+          osTemplate: order.os_template,
+          hostname: order.hostname,
+          datacenter: 'GRA',
+        }, controller.signal);
 
-      throw new OvhApiError(
-        'Auto-provisioning requires manual serviceName linkage. Please use manual attach mode.',
-        501
-      );
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+
+        let detectedServiceName: string | null = null;
+        let attempts = 0;
+        const maxAttempts = 20;
+
+        while (!detectedServiceName && attempts < maxAttempts) {
+          await new Promise((resolve) => setTimeout(resolve, 5000));
+          attempts++;
+
+          try {
+            const allVps = await listVps();
+            const matchingVps = allVps.find(name => name.includes(order.hostname));
+            if (matchingVps) {
+              detectedServiceName = matchingVps;
+              break;
+            }
+          } catch {
+            continue;
+          }
+        }
+
+        if (!detectedServiceName) {
+          throw new OvhApiError(
+            'Auto-provisioned VPS not detected. Please manually attach using OVH serviceName.',
+            501
+          );
+        }
+
+        const vpsDetails = await getVpsDetails(detectedServiceName);
+        ovhServiceName = detectedServiceName;
+        serverStatus = vpsDetails.state;
+
+        const ips = ((vpsDetails as unknown as { ips?: string[] }).ips ?? []);
+        ipv4 = ips.find((ip: string) => /^\d+\.\d+\.\d+\.\d+$/.test(ip)) ?? null;
+
+        await disableVpsAutoRenew(ovhServiceName);
+
+        osName = vpsDetails.model?.offer ?? order.os_template;
+      } finally {
+        clearTimeout(timeout);
+      }
     }
 
     const expiresAt = new Date();

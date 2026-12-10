@@ -38,12 +38,47 @@ interface DashboardClientProps {
   initialOrders: OrderWithPlan[];
 }
 
+function ServerSkeleton() {
+  return (
+    <Card className='h-full' padding='lg'>
+      <Skeleton className='h-4 w-3/4' />
+      <Skeleton className='h-3 w-1/2 mt-2' />
+      <div className='mt-4 space-y-3'>
+        <Skeleton className='h-10 w-full' />
+        <Skeleton className='h-10 w-full' />
+        <Skeleton className='h-10 w-full' />
+        <Skeleton className='h-10 w-full' />
+      </div>
+      <Skeleton className='h-10 w-full mt-4' />
+    </Card>
+  );
+}
+
+function OrderSkeleton() {
+  return (
+    <Card padding='none'>
+      <div className='p-6'>
+        <Skeleton className='h-6 w-48' />
+        <div className='mt-4 grid grid-cols-2 gap-4'>
+          <Skeleton className='h-16 w-full' />
+          <Skeleton className='h-16 w-full' />
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 export function DashboardClient({ initialServers, initialOrders }: DashboardClientProps) {
   const { toast } = useToast();
   const [servers, setServers] = useState<ServerWithPlan[]>(initialServers);
   const [orders, setOrders] = useState<OrderWithPlan[]>(initialOrders);
   const [loading, setLoading] = useState(false);
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+
+  useEffect(() => {
+    setIsInitialLoad(false);
+  }, []);
 
   const handleCopyIpv4 = useCallback((ipv4: string, serverName: string) => {
     copyToClipboard(ipv4);
@@ -87,6 +122,26 @@ export function DashboardClient({ initialServers, initialOrders }: DashboardClie
     }
   }, [toast]);
 
+  const renderEmptyState = (
+    icon: React.ReactNode,
+    title: string,
+    description: string,
+    ctaText: string,
+    ctaHref: string
+  ) => (
+    <Card className='text-center py-12 px-8' variant='outlined'>
+      <div className='text-slate-500 mb-4'>{icon}</div>
+      <h3 className='text-lg font-semibold text-white mb-2'>{title}</h3>
+      <p className='text-slate-400 mb-6'>{description}</p>
+      <Link
+        href={ctaHref}
+        onClick={(e) => { e.preventDefault(); window.location.href = ctaHref; }}
+      >
+        <Button>{ctaText}</Button>
+      </Link>
+    </Card>
+  );
+
   return (
     <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8'>
       <div className='mb-8'>
@@ -119,15 +174,20 @@ export function DashboardClient({ initialServers, initialOrders }: DashboardClie
           </Button>
         </div>
 
-        {servers.length === 0 ? (
-          <Card className='text-center py-12 px-8' variant='outlined'>
-            <Server className='h-16 w-16 text-slate-500 mx-auto mb-4' />
-            <h3 className='text-lg font-semibold text-white mb-2'>لا توجد سيرفرات نشطة</h3>
-            <p className='text-slate-400 mb-6'>ابدأ بطلب أول VPS أوروبي الآن</p>
-            <Link href='#pricing' onClick={(e) => { e.preventDefault(); window.location.href = '/#pricing'; }}>
-              <Button>استعرض الباقات</Button>
-            </Link>
-          </Card>
+        {(isInitialLoad || loading) && servers.length === 0 ? (
+          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
+            <ServerSkeleton />
+            <ServerSkeleton />
+            <ServerSkeleton />
+          </div>
+        ) : servers.length === 0 ? (
+          renderEmptyState(
+            <Server className='h-16 w-16 text-slate-500 mx-auto' />,
+            'لا توجد سيرفرات نشطة',
+            'ابدأ بطلب أول VPS أوروبي الآن',
+            'استعرض الباقات',
+            '/#pricing'
+          )
         ) : (
           <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
             {servers.map((server) => {
@@ -204,15 +264,19 @@ export function DashboardClient({ initialServers, initialOrders }: DashboardClie
           {orders.length > 0 && <Badge variant='info' size='sm'>{orders.length}</Badge>}
         </h2>
 
-        {orders.length === 0 ? (
-          <Card className='text-center py-12 px-8' variant='outlined'>
-            <Clock className='h-16 w-16 text-slate-500 mx-auto mb-4' />
-            <h3 className='text-lg font-semibold text-white mb-2'>لا توجد طلبات</h3>
-            <p className='text-slate-400 mb-6'>لم تقم بإنشاء أي طلبات بعد</p>
-            <Link href='#pricing' onClick={(e) => { e.preventDefault(); window.location.href = '/#pricing'; }}>
-              <Button>طلب VPS جديد</Button>
-            </Link>
-          </Card>
+        {(isInitialLoad || loading) && orders.length === 0 ? (
+          <div className='space-y-4'>
+            <OrderSkeleton />
+            <OrderSkeleton />
+          </div>
+        ) : orders.length === 0 ? (
+          renderEmptyState(
+            <Clock className='h-16 w-16 text-slate-500 mx-auto' />,
+            'لا توجد طلبات',
+            'لم تقم بإنشاء أي طلبات بعد',
+            'طلب VPS جديد',
+            '/#pricing'
+          )
         ) : (
           <div className='space-y-4'>
             {orders.map((order) => {

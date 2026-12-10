@@ -1,9 +1,10 @@
 ﻿'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { 
   FileImage, Copy, CheckCircle, Clock, AlertCircle, XCircle, Loader2, 
-  Eye, EyeOff, Shield, User, CreditCard, MoreHorizontal, ChevronDown, ChevronUp
+  Eye, EyeOff, Shield, User, CreditCard, MoreHorizontal, ChevronDown, ChevronUp,
+  Search, Filter, ChevronLeft, ChevronRight, Download, Mail
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -12,6 +13,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Separator } from '@/components/ui/Separator';
+import { Select, type SelectOption } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
 import { formatPriceEGP, formatDateArabic } from '@/lib/utils';
 import { copyToClipboard } from '@/lib/clipboard';
@@ -25,6 +27,20 @@ const orderStatusConfig: Record<string, { variant: 'default' | 'success' | 'warn
   rejected: { variant: 'danger', label: 'مرفوض' },
 };
 
+const statusOptions: SelectOption[] = [
+  { value: '', label: 'جميع الحالات' },
+  { value: 'pending_approval', label: 'قيد المراجعة' },
+  { value: 'provisioning', label: 'جاري التفعيل' },
+  { value: 'active', label: 'مفعل' },
+  { value: 'rejected', label: 'مرفوض' },
+];
+
+const paymentOptions: SelectOption[] = [
+  { value: '', label: 'جميع طرق الدفع' },
+  { value: 'instapay', label: 'InstaPay' },
+  { value: 'vodafone_cash', label: 'Vodafone Cash' },
+];
+
 interface AdminPanelClientProps {
   initialOrders: OrderWithProfile[];
 }
@@ -34,6 +50,11 @@ export function AdminPanelClient({ initialOrders }: AdminPanelClientProps) {
   const [orders, setOrders] = useState<OrderWithProfile[]>(initialOrders);
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [paymentFilter, setPaymentFilter] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
   
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
@@ -53,6 +74,9 @@ export function AdminPanelClient({ initialOrders }: AdminPanelClientProps) {
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
       );
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
@@ -118,13 +142,17 @@ export function AdminPanelClient({ initialOrders }: AdminPanelClientProps) {
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
       );
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('غير مصرح');
+      
       const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('جلسة منتهية');
       
       const response = await fetch('/api/admin/approve', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + session?.access_token,
+          Authorization: 'Bearer ' + session.access_token,
         },
         body: JSON.stringify({
           orderId: approveOrderId,
@@ -154,13 +182,17 @@ export function AdminPanelClient({ initialOrders }: AdminPanelClientProps) {
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
       );
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('غير مصرح');
+      
       const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('جلسة منتهية');
       
       const response = await fetch('/api/admin/approve', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + session?.access_token,
+          Authorization: 'Bearer ' + session.access_token,
         },
         body: JSON.stringify({
           orderId: rejectOrderId,
@@ -182,8 +214,34 @@ export function AdminPanelClient({ initialOrders }: AdminPanelClientProps) {
     }
   };
 
-  const pendingOrders = orders.filter(o => o.status === 'pending_approval');
-  const processedOrders = orders.filter(o => o.status !== 'pending_approval');
+  // Filter and paginate orders
+  const filteredOrders = useMemo(() => {
+    return orders.filter(order => {
+      const matchesSearch = !searchQuery || 
+        order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        order.hostname.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        order.profiles?.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        order.plan?.name.toLowerCase().includes(searchQuery.toLowerCase());
+      
+      const matchesStatus = !statusFilter || order.status === statusFilter;
+      const matchesPayment = !paymentFilter || order.payment_method === paymentFilter;
+      
+      return matchesSearch && matchesStatus && matchesPayment;
+    });
+  }, [orders, searchQuery, statusFilter, paymentFilter]);
+
+  const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
+  const paginatedOrders = filteredOrders.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+  const pendingOrders = paginatedOrders.filter(o => o.status === 'pending_approval');
+  const processedOrders = paginatedOrders.filter(o => o.status !== 'pending_approval');
+
+  const stats = useMemo(() => ({
+    pending: orders.filter(o => o.status === 'pending_approval').length,
+    active: orders.filter(o => o.status === 'active').length,
+    rejected: orders.filter(o => o.status === 'rejected').length,
+    total: orders.length,
+  }), [orders]);
 
   return (
     <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8'>
@@ -192,29 +250,62 @@ export function AdminPanelClient({ initialOrders }: AdminPanelClientProps) {
         <p className='text-slate-400 mt-1'>إدارة الطلبات والموافقة على السيرفرات</p>
       </div>
 
+      {/* Stats Cards */}
       <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8'>
-        <Card padding='md'>
+        <Card padding='md' className='border-l-4 border-brand-500'>
           <p className='text-sm text-slate-400'>قيد المراجعة</p>
-          <p className='text-3xl font-bold text-white'>{pendingOrders.length}</p>
+          <p className='text-3xl font-bold text-brand-400'>{stats.pending}</p>
         </Card>
-        <Card padding='md'>
+        <Card padding='md' className='border-l-4 border-green-500'>
           <p className='text-sm text-slate-400'>مفعل</p>
-          <p className='text-3xl font-bold text-green-400'>
-            {orders.filter(o => o.status === 'active').length}
-          </p>
+          <p className='text-3xl font-bold text-green-400'>{stats.active}</p>
         </Card>
-        <Card padding='md'>
+        <Card padding='md' className='border-l-4 border-red-500'>
           <p className='text-sm text-slate-400'>مرفوض</p>
-          <p className='text-3xl font-bold text-red-400'>
-            {orders.filter(o => o.status === 'rejected').length}
-          </p>
+          <p className='text-3xl font-bold text-red-400'>{stats.rejected}</p>
         </Card>
-        <Card padding='md'>
+        <Card padding='md' className='border-l-4 border-slate-500'>
           <p className='text-sm text-slate-400'>إجمالي الطلبات</p>
-          <p className='text-3xl font-bold text-white'>{orders.length}</p>
+          <p className='text-3xl font-bold text-white'>{stats.total}</p>
         </Card>
       </div>
 
+      {/* Filters */}
+      <Card className='mb-6' padding='md'>
+        <div className='flex flex-col lg:flex-row gap-4 items-stretch lg:items-center'>
+          <div className='relative flex-1 max-w-md'>
+            <Search className='absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500' />
+            <Input
+              placeholder='بحث بالـ ID، اسم المضيف، الإيميل، الباقة...'
+              value={searchQuery}
+              onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
+              className='pr-10'
+            />
+          </div>
+          <div className='flex flex-wrap gap-3'>
+            <Select
+              value={statusFilter}
+              onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+              options={statusOptions}
+              placeholder='تصفية حسب الحالة'
+              className='w-48'
+            />
+            <Select
+              value={paymentFilter}
+              onChange={(e) => { setPaymentFilter(e.target.value); setCurrentPage(1); }}
+              options={paymentOptions}
+              placeholder='تصفية حسب الدفع'
+              className='w-48'
+            />
+            <Button variant='ghost' size='sm' onClick={fetchOrders} loading={loading}>
+              <Loader2 className='h-4 w-4' />
+              تحديث
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      {/* Pending Orders Section */}
       <section aria-labelledby='pending-title' className='mb-10'>
         <div className='flex items-center justify-between mb-6'>
           <h2 id='pending-title' className='text-xl font-semibold text-white flex items-center gap-2'>
@@ -222,41 +313,73 @@ export function AdminPanelClient({ initialOrders }: AdminPanelClientProps) {
             طلبات بانتظار المراجعة
             {pendingOrders.length > 0 && <Badge variant='warning' size='sm'>{pendingOrders.length}</Badge>}
           </h2>
-          <Button variant='ghost' size='sm' onClick={fetchOrders} loading={loading}>
-            <Loader2 className='h-4 w-4' />
-            تحديث
-          </Button>
         </div>
 
-        {pendingOrders.length === 0 ? (
+        {(loading || orders.length === 0) && filteredOrders.length === 0 ? (
+          <div className='space-y-4'>
+            <OrderCardSkeleton />
+            <OrderCardSkeleton />
+          </div>
+        ) : pendingOrders.length === 0 ? (
           <Card className='text-center py-12 px-8' variant='outlined'>
             <Clock className='h-16 w-16 text-slate-500 mx-auto mb-4' />
             <h3 className='text-lg font-semibold text-white mb-2'>لا توجد طلبات معلقة</h3>
             <p className='text-slate-400'>جميع الطلبات تمت معالجتها</p>
           </Card>
         ) : (
-          <div className='space-y-4'>
-            {pendingOrders.map((order) => (
-              <OrderCard
-                key={order.id}
-                order={order}
-                onViewReceipt={() => handleViewReceipt(order.receipt_url)}
-                onApprove={() => handleApproveOpen(order.id)}
-                onReject={() => handleRejectOpen(order.id)}
-                actionLoading={actionLoading}
-              />
-            ))}
-          </div>
+          <>
+            <div className='space-y-4'>
+              {pendingOrders.map((order) => (
+                <OrderCard
+                  key={order.id}
+                  order={order}
+                  onViewReceipt={() => handleViewReceipt(order.receipt_url)}
+                  onApprove={() => handleApproveOpen(order.id)}
+                  onReject={() => handleRejectOpen(order.id)}
+                  actionLoading={actionLoading}
+                />
+              ))}
+            </div>
+            
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className='flex items-center justify-center gap-2 mt-6'>
+                <Button
+                  variant='outline'
+                  size='sm'
+                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                >
+                  <ChevronRight className='h-4 w-4' />
+                </Button>
+                <span className='text-sm text-slate-400'>
+                  صفحة {currentPage} من {totalPages} ({filteredOrders.length} طلب)
+                </span>
+                <Button
+                  variant='outline'
+                  size='sm'
+                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                >
+                  <ChevronLeft className='h-4 w-4' />
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </section>
 
       <Separator />
 
+      {/* Processed Orders Section */}
       <section aria-labelledby='processed-title'>
-        <h2 id='processed-title' className='text-xl font-semibold text-white flex items-center gap-2 mb-6'>
-          <Shield className='h-5 w-5 text-brand-400' />
-          سجل الطلبات السابقة
-        </h2>
+        <div className='flex items-center justify-between mb-6'>
+          <h2 id='processed-title' className='text-xl font-semibold text-white flex items-center gap-2'>
+            <Shield className='h-5 w-5 text-brand-400' />
+            سجل الطلبات السابقة
+            <Badge variant='info' size='sm'>{processedOrders.length}</Badge>
+          </h2>
+        </div>
 
         {processedOrders.length === 0 ? (
           <Card className='text-center py-12 px-8' variant='outlined'>
@@ -264,19 +387,46 @@ export function AdminPanelClient({ initialOrders }: AdminPanelClientProps) {
             <h3 className='text-lg font-semibold text-white mb-2'>لا توجد طلبات معالجة</h3>
           </Card>
         ) : (
-          <div className='space-y-4'>
-            {processedOrders.map((order) => (
-              <OrderCard
-                key={order.id}
-                order={order}
-                onViewReceipt={() => order.receipt_url && handleViewReceipt(order.receipt_url)}
-                showActions={false}
-              />
-            ))}
-          </div>
+          <>
+            <div className='space-y-4'>
+              {processedOrders.map((order) => (
+                <OrderCard
+                  key={order.id}
+                  order={order}
+                  onViewReceipt={() => order.receipt_url && handleViewReceipt(order.receipt_url)}
+                  showActions={false}
+                />
+              ))}
+            </div>
+            
+            {totalPages > 1 && (
+              <div className='flex items-center justify-center gap-2 mt-6'>
+                <Button
+                  variant='outline'
+                  size='sm'
+                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                >
+                  <ChevronRight className='h-4 w-4' />
+                </Button>
+                <span className='text-sm text-slate-400'>
+                  صفحة {currentPage} من {totalPages} ({filteredOrders.length} طلب)
+                </span>
+                <Button
+                  variant='outline'
+                  size='sm'
+                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                >
+                  <ChevronLeft className='h-4 w-4' />
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </section>
 
+      {/* Modals */}
       <Modal
         isOpen={receiptModalOpen}
         onClose={() => setReceiptModalOpen(false)}
@@ -303,7 +453,7 @@ export function AdminPanelClient({ initialOrders }: AdminPanelClientProps) {
         isOpen={approveModalOpen}
         onClose={() => setApproveModalOpen(false)}
         title='الموافقة وتفعيل السيرفر'
-        description='أدخل معرف خدمة OVH (vps-xxxxxxx.ovh.net) لربط السيرفر الموجود، أو اتركه فارغاً للتوفير التلقائي (غير متاح حالياً).'
+        description='أدخل معرف خدمة OVH (vps-xxxxxxx.ovh.net) لربط السيرفر الموجود، أو اتركه فارغاً للتوفير التلقائي.'
         size='md'
       >
         <div className='space-y-4'>
@@ -313,7 +463,6 @@ export function AdminPanelClient({ initialOrders }: AdminPanelClientProps) {
             value={ovhServiceName}
             onChange={(e) => setOvhServiceName(e.target.value)}
             placeholder='vps-xxxxxxx.ovh.net'
-            
             hint='مطلوب للربط اليدوي. اتركه فارغاً للتوفير التلقائي.'
           />
           <p className='text-sm text-slate-400'>
@@ -359,6 +508,14 @@ export function AdminPanelClient({ initialOrders }: AdminPanelClientProps) {
   );
 }
 
+function OrderCardSkeleton() {
+  return (
+    <Card padding='none'>
+      <Skeleton className='p-6 h-48' />
+    </Card>
+  );
+}
+
 function OrderCard({ order, onViewReceipt, onApprove, onReject, showActions = true, actionLoading }: {
   order: OrderWithProfile;
   onViewReceipt?: () => void;
@@ -371,7 +528,7 @@ function OrderCard({ order, onViewReceipt, onApprove, onReject, showActions = tr
   const isActionLoading = actionLoading === 'approve' || actionLoading === 'reject';
 
   return (
-    <Card className='overflow-hidden' padding='none'>
+    <Card className='overflow-hidden hover:border-brand-500/20 transition-colors' padding='none'>
       <div className='p-6'>
         <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
           <div className='flex items-center gap-4'>
@@ -402,7 +559,7 @@ function OrderCard({ order, onViewReceipt, onApprove, onReject, showActions = tr
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4'>
           <div>
             <p className='text-xs text-slate-400'>العميل</p>
-            <p className='font-mono text-sm text-white dir-ltr'>{order.profiles?.email}</p>
+            <p className='font-mono text-sm text-white dir-ltr truncate'>{order.profiles?.email}</p>
           </div>
           <div>
             <p className='text-xs text-slate-400'>نظام التشغيل</p>

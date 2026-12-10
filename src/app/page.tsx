@@ -2,7 +2,7 @@
 import { createServerClient } from '@/lib/supabase';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { Hero, Features, CTA } from '@/components/landing/Hero';
+import { Hero, Features, OSTemplates, Testimonials, FAQ, CTA } from '@/components/landing/Hero';
 import { Pricing } from '@/components/landing/Pricing';
 import type { Plan } from '@/types/database';
 
@@ -35,7 +35,10 @@ export default async function HomePage() {
       <main className='pt-16 min-h-screen'>
         <Hero />
         <Features />
+        <OSTemplates />
+        <Testimonials />
         <Pricing initialPlans={plans} />
+        <FAQ />
         <CTA />
       </main>
       <Footer />

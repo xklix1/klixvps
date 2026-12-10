@@ -9,26 +9,141 @@ interface RateLimitConfig {
   keyPrefix?: string;
 }
 
-class RateLimiter {
+interface RateLimiterBackend {
+  increment(key: string, windowMs: number): Promise<{ count: number; resetAt: number }>;
+  get(key: string): Promise<{ count: number; resetAt: number } | null>;
+  delete(key: string): Promise<void>;
+}
+
+class InMemoryBackend implements RateLimiterBackend {
   private store = new Map<string, RateLimitEntry>();
   private cleanupInterval: ReturnType<typeof setInterval> | null = null;
+  private readonly windowMs: number;
+
+  constructor(windowMs: number) {
+    this.windowMs = windowMs;
+    this.cleanupInterval = setInterval(
+      () => this.prune(),
+      Math.min(windowMs, 60_000)
+    );
+    if (this.cleanupInterval.unref) {
+      this.cleanupInterval.unref();
+    }
+  }
+
+  async increment(key: string, windowMs: number): Promise<{ count: number; resetAt: number }> {
+    const now = Date.now();
+    const entry = this.store.get(key);
+
+    if (!entry || now > entry.resetAt) {
+      const resetAt = now + windowMs;
+      this.store.set(key, { count: 1, resetAt });
+      return { count: 1, resetAt };
+    }
+
+    entry.count += 1;
+    return { count: entry.count, resetAt: entry.resetAt };
+  }
+
+  async get(key: string): Promise<{ count: number; resetAt: number } | null> {
+    const now = Date.now();
+    const entry = this.store.get(key);
+    if (!entry || now > entry.resetAt) {
+      return null;
+    }
+    return { count: entry.count, resetAt: entry.resetAt };
+  }
+
+  async delete(key: string): Promise<void> {
+    this.store.delete(key);
+  }
+
+  private prune(): void {
+    const now = Date.now();
+    for (const [key, entry] of this.store.entries()) {
+      if (now > entry.resetAt) {
+        this.store.delete(key);
+      }
+    }
+  }
+
+  destroy(): void {
+    if (this.cleanupInterval) {
+      clearInterval(this.cleanupInterval);
+      this.cleanupInterval = null;
+    }
+    this.store.clear();
+  }
+}
+
+class RedisBackend implements RateLimiterBackend {
+  private redis: unknown;
+  private readonly keyPrefix: string;
+
+  constructor(redisUrl: string, keyPrefix: string) {
+    this.keyPrefix = keyPrefix;
+    try {
+      const { Redis } = require('@upstash/redis');
+      this.redis = new Redis({ url: redisUrl });
+    } catch {
+      throw new Error('@upstash/redis not installed. Run: npm i @upstash/redis');
+    }
+  }
+
+  private fullKey(key: string): string {
+    return `${this.keyPrefix}${key}`;
+  }
+
+  async increment(key: string, windowMs: number): Promise<{ count: number; resetAt: number }> {
+    const fullKey = this.fullKey(key);
+    const redis = this.redis as { incr: (k: string) => Promise<number>; pexpire: (k: string, ms: number) => Promise<number>; pttl: (k: string) => Promise<number> };
+    const count = await redis.incr(fullKey);
+    if (count === 1) {
+      await redis.pexpire(fullKey, windowMs);
+    }
+    const ttl = await redis.pttl(fullKey);
+    return { count, resetAt: Date.now() + (ttl > 0 ? ttl : windowMs) };
+  }
+
+  async get(key: string): Promise<{ count: number; resetAt: number } | null> {
+    const fullKey = this.fullKey(key);
+    const redis = this.redis as { get: (k: string) => Promise<string | null>; pttl: (k: string) => Promise<number> };
+    const countStr = await redis.get(fullKey);
+    if (countStr === null) return null;
+    const count = parseInt(countStr, 10);
+    const ttl = await redis.pttl(fullKey);
+    return { count, resetAt: Date.now() + (ttl > 0 ? ttl : 0) };
+  }
+
+  async delete(key: string): Promise<void> {
+    const fullKey = this.fullKey(key);
+    const redis = this.redis as { del: (k: string) => Promise<number> };
+    await redis.del(fullKey);
+  }
+}
+
+function createBackend(config: RateLimitConfig, redisUrl?: string): RateLimiterBackend {
+  if (redisUrl) {
+    try {
+      return new RedisBackend(redisUrl, config.keyPrefix ?? 'rl:');
+    } catch {
+      console.warn('[RateLimiter] Redis backend failed, falling back to in-memory');
+    }
+  }
+  return new InMemoryBackend(config.windowMs);
+}
+
+class RateLimiter {
+  private backend: RateLimiterBackend;
   private readonly config: Required<RateLimitConfig>;
 
-  constructor(config: RateLimitConfig) {
+  constructor(config: RateLimitConfig, redisUrl?: string) {
     this.config = {
       windowMs: config.windowMs,
       maxRequests: config.maxRequests,
       keyPrefix: config.keyPrefix ?? 'rl:',
     };
-
-    this.cleanupInterval = setInterval(
-      () => this.prune(),
-      Math.min(this.config.windowMs, 60_000)
-    );
-
-    if (this.cleanupInterval.unref) {
-      this.cleanupInterval.unref();
-    }
+    this.backend = createBackend(this.config, redisUrl);
   }
 
   static getClientIp(request: Request): string {
@@ -51,36 +166,22 @@ class RateLimiter {
     total: number;
   }> {
     const key = this.config.keyPrefix + identifier;
-    const now = Date.now();
-    const entry = this.store.get(key);
+    const { count, resetAt } = await this.backend.increment(key, this.config.windowMs);
 
-    if (!entry || now > entry.resetAt) {
-      const resetAt = now + this.config.windowMs;
-      this.store.set(key, { count: 1, resetAt });
-      return {
-        allowed: true,
-        remaining: this.config.maxRequests - 1,
-        resetAt,
-        total: 1,
-      };
-    }
-
-    const current = entry;
-    if (current.count >= this.config.maxRequests) {
+    if (count > this.config.maxRequests) {
       return {
         allowed: false,
         remaining: 0,
-        resetAt: current.resetAt,
-        total: current.count,
+        resetAt,
+        total: count,
       };
     }
 
-    current.count += 1;
     return {
       allowed: true,
-      remaining: this.config.maxRequests - current.count,
-      resetAt: current.resetAt,
-      total: current.count,
+      remaining: this.config.maxRequests - count,
+      resetAt,
+      total: count,
     };
   }
 
@@ -91,75 +192,51 @@ class RateLimiter {
     total: number;
   }> {
     const key = this.config.keyPrefix + identifier;
-    const now = Date.now();
-    const entry = this.store.get(key);
+    const entry = await this.backend.get(key);
 
-    if (!entry || now > entry.resetAt) {
+    if (!entry) {
       return {
         allowed: true,
         remaining: this.config.maxRequests,
-        resetAt: now + this.config.windowMs,
+        resetAt: Date.now() + this.config.windowMs,
         total: 0,
       };
     }
 
-    const current = entry;
     return {
-      allowed: current.count < this.config.maxRequests,
-      remaining: Math.max(0, this.config.maxRequests - current.count),
-      resetAt: current.resetAt,
-      total: current.count,
+      allowed: entry.count < this.config.maxRequests,
+      remaining: Math.max(0, this.config.maxRequests - entry.count),
+      resetAt: entry.resetAt,
+      total: entry.count,
     };
   }
 
-  reset(identifier: string): void {
+  async reset(identifier: string): Promise<void> {
     const key = this.config.keyPrefix + identifier;
-    this.store.delete(key);
-  }
-
-  private prune(): void {
-    const now = Date.now();
-    for (const [key, entry] of this.store.entries()) {
-      if (now > entry.resetAt) {
-        this.store.delete(key);
-      }
-    }
-  }
-
-  destroy(): void {
-    if (this.cleanupInterval) {
-      clearInterval(this.cleanupInterval);
-      this.cleanupInterval = null;
-    }
-    this.store.clear();
+    await this.backend.delete(key);
   }
 
   configMaxRequests(): number {
     return this.config.maxRequests;
   }
-
-  size(): number {
-    return this.store.size;
-  }
 }
 
-export const authRateLimiter = new RateLimiter({
-  windowMs: 15 * 60 * 1000,
-  maxRequests: 10,
-  keyPrefix: 'rl:auth:',
-});
+const redisUrl = process.env.RATE_LIMIT_REDIS_URL;
 
-export const ordersRateLimiter = new RateLimiter({
-  windowMs: 60 * 1000,
-  maxRequests: 5,
-  keyPrefix: 'rl:orders:',
-});
+export const authRateLimiter = new RateLimiter(
+  { windowMs: 15 * 60 * 1000, maxRequests: 10, keyPrefix: 'rl:auth:' },
+  redisUrl
+);
 
-export const serversRateLimiter = new RateLimiter({
-  windowMs: 60 * 1000,
-  maxRequests: 30,
-  keyPrefix: 'rl:servers:',
-});
+export const ordersRateLimiter = new RateLimiter(
+  { windowMs: 60 * 1000, maxRequests: 5, keyPrefix: 'rl:orders:' },
+  redisUrl
+);
+
+export const serversRateLimiter = new RateLimiter(
+  { windowMs: 60 * 1000, maxRequests: 30, keyPrefix: 'rl:servers:' },
+  redisUrl
+);
 
 export async function applyRateLimit(
   request: Request,
