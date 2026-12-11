@@ -41,7 +41,7 @@ function generateJsonLd(plans: Plan[]) {
     alternateName: 'KLIX Cloud VPS',
     url: siteUrl,
     logo: `${siteUrl}/icon.svg`,
-    description: 'European cloud VPS hosting platform for Egypt with local payment methods (InstaPay, Vodafone Cash). High-performance VPS hosted in OVHcloud EU data centers.',
+    description: 'European cloud VPS hosting platform for Egypt with local payment methods (InstaPay, Vodafone Cash). High-performance VPS hosted in European data centers.',
     telephone: '+20-2-XXXX-XXXX',
     address: {
       '@type': 'PostalAddress',
@@ -129,7 +129,7 @@ function generateJsonLd(plans: Plan[]) {
       name: 'أين تقع مراكز البيانات؟',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'جميع السيرفرات في مراكز بيانات OVHcloud في أوروبا (فرنسا، ألمانيا، بريطانيا) مع زمن انتقال منخفض للشرق الأوسط.',
+        text: 'جميع السيرفرات في مراكز بيانات أوروبية معتمدة (Tier-4) في فرنسا، ألمانيا، وبولندا مع زمن انتقال منخفض للشرق الأوسط.',
       },
     },
   ];

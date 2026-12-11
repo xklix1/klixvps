@@ -18,7 +18,7 @@ const datacenters = [
     country: 'فرنسا',
     locations: ['Gravelines', 'Strasbourg', 'Roubaix'],
     latency: '45-55ms',
-    details: 'أكبر مراكز OVHcloud، شبكة 10+ Tbps، Peering مباشر مع مصر',
+    details: 'مراكز بيانات أوروبية عالية الاعتمادية بربط شبكي مباشر ومستقر مع مصر',
   },
   {
     country: 'ألمانيا',

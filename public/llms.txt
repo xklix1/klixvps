@@ -1,10 +1,10 @@
 # KLIX Cloud VPS Platform
 
 ## Overview
-KLIX is a European cloud VPS hosting platform tailored for the Egyptian market. We provide high-performance virtual private servers hosted in OVHcloud's European data centers (France, Germany, UK) with local payment options in Egyptian Pounds (EGP) via InstaPay and Vodafone Cash.
+KLIX is a European cloud VPS hosting platform tailored for the Egyptian market. We provide high-performance virtual private servers hosted in European data centers (France, Germany, UK) with local payment options in Egyptian Pounds (EGP) via InstaPay and Vodafone Cash.
 
 ## Key Features
-- **European Infrastructure**: Servers hosted in OVHcloud EU data centers (Gravelines, Strasbourg, Frankfurt, London) with <60ms latency to Egypt
+- **European Infrastructure**: Servers hosted in European Tier-4 data centers (Gravelines, Strasbourg, Frankfurt, London) with <60ms latency to Egypt
 - **Local Payment Methods**: Pay in EGP via InstaPay and Vodafone Cash — no international cards or wire transfers required
 - **Instant Provisioning**: VPS deployed and ready within minutes after admin approval
 - **Enterprise-Grade Protection**: Built-in Anti-DDoS protection, daily automated backups (7-day retention), 99.9% uptime SLA
@@ -38,7 +38,7 @@ Egyptian developers, startups, SMEs, and enterprises seeking European-grade clou
 ## Technology Stack
 - **Frontend**: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS
 - **Backend**: Next.js API Routes, Supabase (PostgreSQL + Auth + Storage)
-- **Infrastructure**: OVHcloud EU API for VPS provisioning/management
+- **Infrastructure**: European Tier-4 data center API for VPS provisioning/management
 - **Auth**: Supabase Auth with email/password, session management
 - **Payments**: InstaPay & Vodafone Cash integration with receipt verification
 - **Monitoring**: Real-time VPS metrics (CPU, RAM, Disk I/O, Network)

@@ -88,12 +88,12 @@ export function Pricing({ initialPlans }: PricingProps) {
   ];
 
   const includedFeatures = [
-    { icon: Check, label: 'حماية Anti-DDoS' },
+    { icon: Check, label: 'حماية Anti-DDoS مدمجة' },
     { icon: Check, label: 'صلاحية Root كاملة' },
-    { icon: Check, label: 'نسخ احتياطية يومية' },
-    { icon: Check, label: 'استقرار شبكة 99.9% Uptime' },
-    { icon: Check, label: 'IPv4 مخصص' },
+    { icon: Check, label: 'عنوان IPv4 مخصص (+ IPv6)' },
     { icon: Check, label: 'إعادة تثبيت النظام بنقرة واحدة' },
+    { icon: Check, label: 'اتصال شبكي غير محدود (Unmetered)' },
+    { icon: Check, label: 'وحدة تحكم KVM من المتصفح' },
   ];
 
   const comparisonHeaders = [

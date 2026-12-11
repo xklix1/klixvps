@@ -99,11 +99,11 @@ export function Navbar() {
           <div className="flex items-center justify-between h-10 text-sm font-medium">
             <span className="flex items-center gap-2 hidden sm:inline-flex">
               <Server className="h-4 w-4" aria-hidden="true" />
-              بنية OVHcloud الأوروبية | دفع محلي فوري عبر InstaPay وفودافون كاش — بدون بطاقات دولية
+              بنية KLIX السحابية الأوروبية | دفع محلي فوري عبر InstaPay وفودافون كاش — بدون بطاقات دولية
             </span>
             <span className="flex items-center gap-2 sm:hidden">
               <Server className="h-4 w-4" aria-hidden="true" />
-              بنية OVHcloud الأوروبية • دفع عبر InstaPay وفودافون كاش
+              بنية KLIX الأوروبية • دفع عبر InstaPay وفودافون كاش
             </span>
             <Link
               href="#pricing"

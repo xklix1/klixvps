@@ -45,10 +45,21 @@ const showcaseSections = [
                 إعادة تشغيل
               </Button>
               <Button variant='outline' size='sm' className='flex-1 whitespace-nowrap'>
-                إعادة تثبيت OS
+                إعادة تثبيت النظام
               </Button>
               <Button variant='secondary' size='sm' className='flex-1 whitespace-nowrap'>
-                Console
+                Web KVM Console
+              </Button>
+            </div>
+            <div className='flex gap-2 mt-2'>
+              <Button variant='outline' size='sm' className='flex-1 whitespace-nowrap'>
+                وضع الإنقاذ (Rescue Mode)
+              </Button>
+              <Button variant='outline' size='sm' className='flex-1 whitespace-nowrap'>
+                IPv4 مخصص
+              </Button>
+              <Button variant='secondary' size='sm' className='flex-1 whitespace-nowrap'>
+                مراقبة الموارد
               </Button>
             </div>
           </div>
@@ -112,10 +123,10 @@ const showcaseSections = [
       <Card className='border-border bg-card shadow-lg'>
         <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
           {[
-            { title: 'تطبيقات الويب و API', desc: 'Docker/K8s، CI/CD، قواعد بيانات مدارة، SSL مجاني', icon: Globe },
-            { title: 'متاجر إلكترونية', desc: 'SSL مجاني، CDN، دفع محلي، تحسين Core Web Vitals', icon: CreditCard },
-            { title: 'سيرفرات الألعاب', desc: 'DDoS Protection، Low Latency، Mod/Plugin Support، Backups', icon: Server },
-            { title: 'قواعد البيانات', desc: 'NVMe SSD، High IOPS، Encrypted Backups، Vertical/Horizontal Scale', icon: Database },
+            { title: 'تطبيقات الويب و API', desc: 'استضافة Node.js و Python و Docker وواجهات API بصلاحية Root كاملة', icon: Globe },
+            { title: 'متاجر إلكترونية', desc: 'أداء سريع لمتاجر WooCommerce و Magento و Next.js على أقراص NVMe', icon: CreditCard },
+            { title: 'سيرفرات الألعاب', desc: 'موارد KVM مخصصة وحماية Anti-DDoS لاستضافة سيرفرات الألعاب والبوتات', icon: Server },
+            { title: 'قواعد البيانات', desc: 'تشغيل PostgreSQL و MySQL و Redis و MongoDB بسرعة NVMe العالية', icon: Database },
           ].map((item, index) => (
             <div
               key={index}
