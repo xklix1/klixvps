@@ -2,7 +2,7 @@
  * Application constants and configuration
  */
 
-// Supported OS templates (must match OVH catalog exactly)
+// Supported OS templates (must match provider catalog exactly)
 export const OS_TEMPLATES = [
   'Ubuntu 24.04',
   'Ubuntu 22.04',
@@ -31,7 +31,7 @@ export const ORDER_STATUSES = [
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-// Server statuses (OVH VpsStateEnum)
+// Server statuses (Provider VpsStateEnum)
 export const SERVER_STATUSES = [
   'installing',
   'running',
