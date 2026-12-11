@@ -5,7 +5,7 @@ import { Footer } from '@/components/layout/Footer';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { Search, ChevronRight, LifeBuoy, BookOpen, MessageSquare, Send, Loader2, ArrowRight, Server, CreditCard, Shield, Users, Eye } from 'lucide-react';
+import { Search, ChevronRight, LifeBuoy, MessageSquare, Send, Loader2, ArrowRight, Server, CreditCard, Shield, Eye, BookOpen } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -79,26 +79,12 @@ export default function HelpPage() {
           </div>
 
           {/* Quick Actions */}
-          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12'>
+          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 mb-12'>
             <Link href='/contact'>
               <Card className='h-full hover:border-brand-500/30 transition-colors text-center' padding='lg'>
                 <MessageSquare className='h-10 w-10 text-brand-400 mx-auto mb-3' />
                 <h3 className='font-semibold text-white mb-1'>تواصل مع الدعم</h3>
                 <p className='text-sm text-slate-400'>افتح تذكرة أو راسلنا مباشرة</p>
-              </Card>
-            </Link>
-            <Link href='/docs'>
-              <Card className='h-full hover:border-brand-500/30 transition-colors text-center' padding='lg'>
-                <BookOpen className='h-10 w-10 text-green-400 mx-auto mb-3' />
-                <h3 className='font-semibold text-white mb-1'>توثيق API</h3>
-                <p className='text-sm text-slate-400'>مراجع المطورين والأمثلة</p>
-              </Card>
-            </Link>
-            <Link href='/community'>
-              <Card className='h-full hover:border-brand-500/30 transition-colors text-center' padding='lg'>
-                <Users className='h-10 w-10 text-purple-400 mx-auto mb-3' />
-                <h3 className='font-semibold text-white mb-1'>منتدى المجتمع</h3>
-                <p className='text-sm text-slate-400'>شارك وتعلّم من المطورين</p>
               </Card>
             </Link>
             <Link href='/tickets'>

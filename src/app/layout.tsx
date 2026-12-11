@@ -68,7 +68,6 @@ export default function RootLayout({
       <head>
         <link rel='preconnect' href='https://fonts.googleapis.com' />
         <link rel='preconnect' href='https://fonts.gstatic.com' crossOrigin='anonymous' />
-        <link rel='dns-prefetch' href='https://eu.api.ovh.com' />
       </head>
       <body className={ibmPlexSansArabic.className + ' antialiased bg-slate-950 text-slate-100 min-h-screen'}>
         <Providers>{children}</Providers>

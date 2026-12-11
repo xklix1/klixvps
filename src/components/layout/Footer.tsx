@@ -14,7 +14,6 @@ export function Footer() {
     company: [
       { label: 'من نحن', href: '/about' },
       { label: 'مدونة', href: '/blog' },
-      { label: 'وظائف', href: '/careers' },
       { label: 'اتصل بنا', href: '/contact' },
     ],
     legal: [
@@ -25,8 +24,6 @@ export function Footer() {
     ],
     support: [
       { label: 'مركز المساعدة', href: '/help' },
-      { label: 'توثيق API', href: '/docs' },
-      { label: 'منتدى المجتمع', href: '/community' },
       { label: 'نظام التذاكر', href: '/tickets' },
     ],
   };

@@ -8,7 +8,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'من نحن - KLIX',
-  description: 'تعرف على فريق KLIX ورؤيتنا لتوفير استضافة سحابية أوروبية عالية الجودة للسوق المصري مع دفع محلي.',
+  description: 'رؤيتنا لتوفير استضافة سحابية أوروبية عالية الجودة للسوق المصري مع دفع محلي.',
 };
 
 const values = [
@@ -16,12 +16,6 @@ const values = [
   { icon: Shield, title: 'الأمان أولاً', desc: 'حماية مستوى المؤسسات مدمجة في كل خدمة نقدمها' },
   { icon: Zap, title: 'الأداء العالي', desc: 'خوادم NVMe في أوروبا مع زمن انتقال منخفض للشرق الأوسط' },
   { icon: Globe, title: 'شفافية كاملة', desc: 'أسعار واضحة، لا رسوم خفية، لا عقود مجحفة' },
-];
-
-const team = [
-  { name: 'أحمد خالد', role: 'المؤسس والرئيس التنفيذي', desc: 'خبرة 10+ سنوات في البنية السحابية وDevOps' },
-  { name: 'سارة محمد', role: 'مدير العمليات', desc: 'متخصصة في عمليات الاستضافة ودعم العملاء' },
-  { name: 'كريم حسن', role: 'مهندس أنظمة أول', desc: 'خبير في Linux، الافتراضية، والأتمتة' },
 ];
 
 export default function AboutPage() {
@@ -69,14 +63,14 @@ export default function AboutPage() {
                 </h2>
                 <p className='text-lg text-slate-400 leading-relaxed mb-6'>
                   نؤمن أن المطورين في مصر يستحقون نفس جودة الاستضافة العالمية دون تعقيدات الدفع الدولي
-                  أو حواجز اللغة. لهذا اخترنا OVHcloud الأوروبية لنقدم أداءً عالمياً مع تجربة محلية سلسة.
+                  أو حواجز اللغة. لهذا اخترنا بنية تحتية أوروبية متميزة لنقدم أداءً عالمياً مع تجربة محلية سلسة.
                 </p>
                 <p className='text-lg text-slate-400 leading-relaxed mb-8'>
                   كل سيرفر ننشئه، وكل تذكرة ندعمها، وكل ميزة نطورها — تصب في هدف واحد:
                   جعلك تركز على كودك، ونحن نهتم بالبنية التحتية.
                 </p>
                 <ul className='space-y-4'>
-                  {['دفع بالجنيه المصري عبر InstaPay و Vodafone Cash', 'دعم فني عربي 24/7 عبر التذاكر', 'سيرفرات أوروبية NVMe بوقت انتقال < 60ms للشرق الأوسط', 'لا عقود سنوية إجبارية — ادفع شهرياً وألغِ 언제ما'].map((item, i) => (
+                  {['دفع بالجنيه المصري عبر InstaPay و Vodafone Cash', 'دعم فني عربي 24/7 عبر التذاكر', 'سيرفرات أوروبية NVMe بوقت انتقال &lt; 60ms للشرق الأوسط', 'لا عقود سنوية إجبارية — ادفع شهرياً وألغِ 언제ما'].map((item, i) => (
                     <li key={i} className='flex items-center gap-3 text-slate-300'>
                       <span className='w-2 h-2 rounded-full bg-brand-500 flex-shrink-0 mt-1.5' />
                       {item}
@@ -90,7 +84,7 @@ export default function AboutPage() {
                     <Server className='h-24 w-24 text-brand-500 mx-auto mb-6' />
                     <h3 className='text-2xl font-bold text-white mb-4'>بنية تحتية عالمية</h3>
                     <p className='text-slate-400 mb-6'>
-                      مراكز بيانات في فرنسا وألمانيا وبريطانيا مع حماية DDoS مدمجة
+                      مراكز بيانات في أوروبا مع حماية DDoS مدمجة
                     </p>
                     <div className='grid grid-cols-3 gap-4 text-center'>
                       <div>
@@ -129,29 +123,6 @@ export default function AboutPage() {
                   </div>
                   <h3 className='text-lg font-semibold text-white mb-2'>{value.title}</h3>
                   <p className='text-slate-400 leading-relaxed'>{value.desc}</p>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Team */}
-        <section className='py-20 lg:py-28 bg-slate-950/50' aria-labelledby='team-title'>
-          <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
-            <div className='text-center max-w-3xl mx-auto mb-16'>
-              <h2 id='team-title' className='text-3xl sm:text-4xl font-bold text-white mb-4'>
-                فريق <span className='text-brand-400'>KLIX</span>
-              </h2>
-            </div>
-            <div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
-              {team.map((member) => (
-                <Card key={member.name} className='text-center' padding='lg'>
-                  <div className='w-24 h-24 rounded-full bg-brand-500/20 flex items-center justify-center mx-auto mb-4 text-brand-400 font-bold text-2xl'>
-                    {member.name.split(' ').map(n => n[0]).join('')}
-                  </div>
-                  <h3 className='text-lg font-bold text-white'>{member.name}</h3>
-                  <p className='text-brand-400 text-sm mb-2'>{member.role}</p>
-                  <p className='text-slate-400 text-sm'>{member.desc}</p>
                 </Card>
               ))}
             </div>
