@@ -160,7 +160,7 @@ export function Features() {
               }`}
             >
               {/* Text Column */}
-              <div className={`w-full lg:w-1/2 ${section.reverse ? 'text-left' : 'text-right'}`}>
+              <div className={`w-full lg:w-1/2 min-w-0 ${section.reverse ? 'text-left' : 'text-right'}`}>
                 <span className='inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-4'>
                   {section.badge}
                 </span>
@@ -181,7 +181,7 @@ export function Features() {
               </div>
 
               {/* Visual Column */}
-              <div className='w-full lg:w-1/2 flex justify-center'>
+              <div className='w-full lg:w-1/2 min-w-0 flex justify-center'>
                 {section.visual}
               </div>
             </div>

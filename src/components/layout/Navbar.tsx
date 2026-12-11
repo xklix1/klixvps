@@ -93,7 +93,7 @@ export function Navbar() {
 
   return (
     <>
-      {/* Top Announcement Bar */}
+      {/* Top Announcement Bar - Normal block element, not sticky */}
       <div className="announcement-bar border-b border-navy-border">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-10 text-sm font-medium">
@@ -116,8 +116,8 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Main Navbar */}
-      <header className="fixed top-10 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border transition-colors duration-150">
+      {/* Main Navbar - Sticky top-0, snaps to viewport top when scrolling past announcement bar */}
+      <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur-md border-b border-border transition-colors duration-150">
         <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="التنقل الرئيسي">
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center">

@@ -37,7 +37,7 @@ export function Hero({ plans }: { plans: Plan[] }) {
         <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
           <div className='grid lg:grid-cols-2 gap-12 lg:gap-16 items-start'>
             {/* Right Column - Copy */}
-            <div className='text-right'>
+            <div className='w-full max-w-full min-w-0 text-right'>
               <span className='inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-6'>
                 <span className='relative flex h-2 w-2'>
                   <span className='animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75' />
@@ -68,12 +68,14 @@ export function Hero({ plans }: { plans: Plan[] }) {
               </div>
 
               {/* Price Anchor */}
-              <div className='mb-6 inline-flex items-baseline gap-1 bg-primary/5 border border-primary/20 rounded-lg px-4 py-3'>
-                <span className='text-sm text-muted-foreground'>تبدأ الباقات من</span>
-                <span className='text-3xl font-bold text-foreground tabular-nums dir-ltr'>
-                  {minPrice > 0 ? minPrice.toLocaleString('en-US') : '—'}
+              <div className='mb-6 w-full sm:w-fit text-center sm:text-right'>
+                <span className='inline-flex items-baseline gap-1 bg-primary/5 border border-primary/20 rounded-lg px-4 py-3'>
+                  <span className='text-sm text-muted-foreground'>تبدأ الباقات من</span>
+                  <span className='text-3xl font-bold text-foreground tabular-nums dir-ltr'>
+                    {minPrice > 0 ? minPrice.toLocaleString('en-US') : '—'}
+                  </span>
+                  <span className='text-sm text-muted-foreground'>ج.م / شهرياً</span>
                 </span>
-                <span className='text-sm text-muted-foreground'>ج.م / شهرياً</span>
               </div>
 
               {/* CTAs */}
@@ -93,11 +95,11 @@ export function Hero({ plans }: { plans: Plan[] }) {
             </div>
 
             {/* Left Column - Interactive Infrastructure Preview */}
-            <div className='relative'>
-              <Card className='border-border bg-card shadow-xl'>
+            <div className='w-full max-w-full min-w-0'>
+              <Card className='border-border bg-card shadow-xl w-full max-w-full min-w-0'>
                 {/* OS Tabs */}
                 <div className='mb-4 border-b border-border'>
-                  <div className='flex gap-1 p-1 bg-muted/50 rounded-t-lg overflow-x-auto pb-1 no-scrollbar' role='tablist'>
+                  <div className='flex gap-1 p-1 bg-muted/50 rounded-t-lg overflow-x-auto pb-1 no-scrollbar w-full max-w-full min-w-0' role='tablist'>
                     {osOptions.map((os, index) => (
                       <button
                         key={os.id}
@@ -119,23 +121,23 @@ export function Hero({ plans }: { plans: Plan[] }) {
 
                 {/* Server Preview Content */}
                 <div className='space-y-4 p-4'>
-                  <div className='grid grid-cols-2 gap-4'>
-                    <div className='p-3 bg-muted/50 rounded-lg'>
+                  <div className='grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0'>
+                    <div className='p-3 bg-muted/50 rounded-lg min-w-0 break-words'>
                       <p className='text-xs text-muted-foreground uppercase tracking-wider mb-1'>منطقة الاستضافة</p>
-                      <p className='text-sm font-medium text-foreground'>فرنسا — Gravelines</p>
+                      <p className='text-sm font-medium text-foreground truncate'>فرنسا — Gravelines</p>
                     </div>
-                    <div className='p-3 bg-muted/50 rounded-lg'>
+                    <div className='p-3 bg-muted/50 rounded-lg min-w-0 break-words'>
                       <p className='text-xs text-muted-foreground uppercase tracking-wider mb-1'>النوع</p>
-                      <p className='text-sm font-medium text-foreground'>KVM Virtualization</p>
+                      <p className='text-sm font-medium text-foreground truncate'>KVM Virtualization</p>
                     </div>
-                    <div className='p-3 bg-muted/50 rounded-lg'>
+                    <div className='p-3 bg-muted/50 rounded-lg min-w-0 break-words'>
                       <p className='text-xs text-muted-foreground uppercase tracking-wider mb-1'>نظام التشغيل</p>
-                      <p className='text-sm font-medium text-foreground'>{osOptions[selectedOS]?.label ?? 'Ubuntu 24.04 LTS'}</p>
+                      <p className='text-sm font-medium text-foreground truncate'>{osOptions[selectedOS]?.label ?? 'Ubuntu 24.04 LTS'}</p>
                     </div>
-                    <div className='p-3 bg-muted/50 rounded-lg'>
+                    <div className='p-3 bg-muted/50 rounded-lg min-w-0 break-words'>
                       <p className='text-xs text-muted-foreground uppercase tracking-wider mb-1'>حماية DDoS</p>
                       <p className='text-sm font-medium text-emerald-500 flex items-center gap-1'>
-                        <span className='h-2 w-2 rounded-full bg-emerald-500' aria-hidden='true' />
+                        <span className='h-2 w-2 rounded-full bg-emerald-500 flex-shrink-0' aria-hidden='true' />
                         نشط
                       </p>
                     </div>
@@ -143,34 +145,34 @@ export function Hero({ plans }: { plans: Plan[] }) {
 
                   <div className='p-3 bg-muted/50 rounded-lg border-t border-border'>
                     <p className='text-xs text-muted-foreground uppercase tracking-wider mb-3'>موارد السيرفر</p>
-                    <div className='grid grid-cols-4 gap-3 text-center'>
-                      <div>
+                    <div className='grid grid-cols-2 sm:grid-cols-4 gap-3 text-center min-w-0'>
+                      <div className='min-w-0'>
                         <p className='text-xl font-bold text-foreground tabular-nums dir-ltr'>4</p>
-                        <p className='text-xs text-muted-foreground'>vCPU</p>
+                        <p className='text-xs text-muted-foreground truncate'>vCPU</p>
                       </div>
-                      <div>
+                      <div className='min-w-0'>
                         <p className='text-xl font-bold text-foreground tabular-nums dir-ltr'>8</p>
-                        <p className='text-xs text-muted-foreground'>GB RAM</p>
+                        <p className='text-xs text-muted-foreground truncate'>GB RAM</p>
                       </div>
-                      <div>
+                      <div className='min-w-0'>
                         <p className='text-xl font-bold text-foreground tabular-nums dir-ltr'>160</p>
-                        <p className='text-xs text-muted-foreground'>GB NVMe</p>
+                        <p className='text-xs text-muted-foreground truncate'>GB NVMe</p>
                       </div>
-                      <div>
+                      <div className='min-w-0'>
                         <p className='text-xl font-bold text-foreground tabular-nums dir-ltr'>1</p>
-                        <p className='text-xs text-muted-foreground'><span dir="ltr" className="inline-block">Gbps</span></p>
+                        <p className='text-xs text-muted-foreground truncate'><span dir="ltr" className="inline-block">Gbps</span></p>
                       </div>
                     </div>
                   </div>
 
-                  <div className='flex items-center gap-3 pt-2 border-t border-border'>
-                    <Button variant='outline' size='sm' className='flex-1 whitespace-nowrap'>
+                  <div className='grid grid-cols-3 gap-2 min-w-0'>
+                    <Button variant='outline' size='sm' className='text-xs sm:text-sm px-2 whitespace-nowrap'>
                       إعادة تشغيل
                     </Button>
-                    <Button variant='outline' size='sm' className='flex-1 whitespace-nowrap'>
+                    <Button variant='outline' size='sm' className='text-xs sm:text-sm px-2 whitespace-nowrap'>
                       إعادة تثبيت
                     </Button>
-                    <Button variant='secondary' size='sm' className='flex-1 whitespace-nowrap'>
+                    <Button variant='secondary' size='sm' className='text-xs sm:text-sm px-2 whitespace-nowrap'>
                       Console
                     </Button>
                   </div>
@@ -188,15 +190,15 @@ export function Hero({ plans }: { plans: Plan[] }) {
       {/* Trust Strip - Hardware & Payment */}
       <section className='py-6 border-y border-border bg-background'>
         <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
-          <div className='grid grid-cols-2 lg:grid-cols-4 gap-6'>
+          <div className='grid grid-cols-2 lg:grid-cols-4 gap-6 min-w-0 max-w-full'>
             {trustItems.map((item, index) => (
-              <div key={index} className='flex items-center gap-3 p-4 lg:p-6 bg-card rounded-lg border border-border transition-smooth hover:border-primary/30'>
+              <div key={index} className='flex items-center gap-3 p-4 lg:p-6 bg-card rounded-lg border border-border transition-smooth hover:border-primary/30 min-w-0'>
                 <div className='flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center'>
                   <item.icon className='h-5 w-5 text-primary' aria-hidden='true' />
                 </div>
-                <div className='text-right'>
-                  <p className='font-medium text-foreground'>{item.label}</p>
-                  <p className='text-sm text-muted-foreground'>{item.detail}</p>
+                <div className='text-right min-w-0'>
+                  <p className='font-medium text-foreground truncate'>{item.label}</p>
+                  <p className='text-sm text-muted-foreground truncate'>{item.detail}</p>
                 </div>
               </div>
             ))}
