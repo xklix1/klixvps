@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Shield, Zap, Globe, Lock, Database, Users, HardDrive, Cpu, Activity, Server, Monitor, Terminal, CreditCard, ArrowRight, CheckCircle, ChevronRight } from 'lucide-react';
+import { Shield, Zap, Globe, Lock, Database, Users, HardDrive, Cpu, Activity, Server, Monitor, Terminal, CreditCard, ArrowLeft, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 
@@ -12,12 +12,6 @@ const showcaseSections = [
     badge: 'لوحة التحكم',
     title: 'لوحة تحكم عربية كاملة للتحكم بسيرفرك',
     description: 'واجهة إدارة مصممة للمطورين والفرق التقنية في المنطقة العربية — لا حاجة لترجمة مصطلحات معقدة أو البحث في وثائق أجنبية.',
-    bullets: [
-      'إعادة تشغيل، إيقاف، وإعادة تثبيت النظام بنقرة واحدة',
-      'نسخ IPv4 و SSH Command فوري لل clipboard',
-      'مراقبة موارد مباشرة (CPU، RAM، Network، Disk I/O)',
-      'إدارة النسخ الاحتياطية والاستعادة بنقرة واحدة',
-    ],
     visual: (
       <Card className='border-border bg-card shadow-lg'>
         <div className='mb-4 flex items-center gap-2 border-b border-border pb-3'>
@@ -27,7 +21,7 @@ const showcaseSections = [
             <div className='w-3 h-3 rounded-full bg-green-500' />
           </div>
           <div className='flex-1 text-center text-sm text-muted-foreground font-mono'>
-            panel.klix.eg
+            klixvps.vercel.app
           </div>
         </div>
         <div className='space-y-4'>
@@ -47,13 +41,13 @@ const showcaseSections = [
           <div className='p-3 bg-muted/50 rounded-lg'>
             <p className='text-xs text-muted-foreground uppercase tracking-wider mb-2'>إجراءات سريعة</p>
             <div className='flex gap-2'>
-              <Button variant='outline' size='sm' className='flex-1'>
+              <Button variant='outline' size='sm' className='flex-1 whitespace-nowrap'>
                 إعادة تشغيل
               </Button>
-              <Button variant='outline' size='sm' className='flex-1'>
+              <Button variant='outline' size='sm' className='flex-1 whitespace-nowrap'>
                 إعادة تثبيت OS
               </Button>
-              <Button variant='secondary' size='sm' className='flex-1'>
+              <Button variant='secondary' size='sm' className='flex-1 whitespace-nowrap'>
                 Console
               </Button>
             </div>
@@ -68,11 +62,6 @@ const showcaseSections = [
     badge: 'تفعيل سريع',
     title: 'كيف تحصل على سيرفرك في 3 خطوات (دفع محلي بدون تعقيد)',
     description: 'عملية طلب مبسطة من اختيار الباقة إلى استلام بيانات السيرفر — بدون عقود ورقية، بدون تحويلات SWIFT، بدون انتظار أيام.',
-    bullets: [
-      'اختر باقتك من تشكيلة VPS الأوروبية المتنوعة',
-      'حوّل المبلغ عبر InstaPay أو فودافون كاش وارفع الإيصال',
-      'استلم بيانات السيرفر (IP، Root Password، SSH) في لوحة التحكم خلال دقائق',
-    ],
     visual: (
       <Card className='border-border bg-card shadow-lg'>
         <div className='space-y-6'>
@@ -80,7 +69,7 @@ const showcaseSections = [
             {
               step: '01',
               title: 'اختر الباقة',
-              desc: 'قارن المواصفات واختر الخطة المناسبة — من 2 vCPU إلى 16 vCPU، NVMe من 40GB إلى 640GB',
+              desc: 'قارن المواصفات واختر الخطة المناسبة — من 4 إلى 12 vCPU، NVMe من 75GB إلى 300GB',
               icon: Server,
             },
             {
@@ -107,11 +96,6 @@ const showcaseSections = [
                 </div>
                 <p className='text-sm text-muted-foreground pr-14'>{item.desc}</p>
               </div>
-              {index < 2 && (
-                <div className='flex-shrink-0 mt-2 text-primary'>
-                  <ChevronRight className='h-6 w-6' aria-hidden='true' />
-                </div>
-              )}
             </div>
           ))}
         </div>
@@ -124,18 +108,12 @@ const showcaseSections = [
     badge: 'حالات استخدام',
     title: 'مصممة للمطورين، المتاجر، وسيرفرات الألعاب',
     description: 'بنية تحتية مرنة تلبي متطلبات أحمال العمل الحقيقية — من تطبيقات SaaS عالية التوفر إلى متاجر إلكترونية سريعة وسيرفرات ألعاب منخفضة التأخير.',
-    bullets: [
-      'تطبيقات ويب و API: Node.js, Python, Go, PHP, .NET مع Docker/K8s دعم كامل',
-      'متاجر إلكترونية: WooCommerce, Shopify Headless, Magento مع PCI DSS و SSL مجاني',
-      'سيرفرات ألعاب: Minecraft, CS2, Valheim, Rust مع حماية DDoS مدمجة وزمن انتقال <60ms للمنطقة',
-      'قواعد بيانات: PostgreSQL, MySQL, MongoDB, Redis على NVMe مع IOPS عالي ونسخ احتياطية مشفرة',
-    ],
     visual: (
       <Card className='border-border bg-card shadow-lg'>
         <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
           {[
             { title: 'تطبيقات الويب و API', desc: 'Docker/K8s، CI/CD، قواعد بيانات مدارة، SSL مجاني', icon: Globe },
-            { title: 'متاجر إلكترونية', desc: 'PCI DSS، CDN عالمي، دفع محلي، تحسين Core Web Vitals', icon: CreditCard },
+            { title: 'متاجر إلكترونية', desc: 'SSL مجاني، CDN، دفع محلي، تحسين Core Web Vitals', icon: CreditCard },
             { title: 'سيرفرات الألعاب', desc: 'DDoS Protection، Low Latency، Mod/Plugin Support، Backups', icon: Server },
             { title: 'قواعد البيانات', desc: 'NVMe SSD، High IOPS، Encrypted Backups، Vertical/Horizontal Scale', icon: Database },
           ].map((item, index) => (
@@ -192,21 +170,11 @@ export function Features() {
                 <p className='text-lg text-muted-foreground leading-relaxed mb-8'>
                   {section.description}
                 </p>
-                <ul className='space-y-4'>
-                  {section.bullets.map((bullet, index) => (
-                    <li key={index} className='flex items-start gap-3'>
-                      <div className='flex-shrink-0 w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center mt-0.5'>
-                        <CheckCircle className='h-3.5 w-3.5 text-white' aria-hidden='true' />
-                      </div>
-                      <p className='text-muted-foreground leading-relaxed'>{bullet}</p>
-                    </li>
-                  ))}
-                </ul>
                 <div className='mt-8'>
                   <Link href='#pricing'>
                     <Button size='lg' className='gap-2'>
                       استعرض الباقات
-                      <ArrowRight className='h-5 w-5' aria-hidden='true' />
+                      <ArrowLeft className='h-5 w-5' aria-hidden='true' />
                     </Button>
                   </Link>
                 </div>

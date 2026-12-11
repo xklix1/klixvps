@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 
@@ -20,9 +20,9 @@ export function CTA() {
             </p>
             <div className='flex flex-col sm:flex-row items-center justify-center gap-4'>
               <Link href='/register'>
-                <Button size='lg' className='w-full sm:w-auto'>
+                <Button size='lg' className='w-full sm:w-auto gap-2'>
                   إنشاء حساب مجاني
-                  <ArrowRight className='h-5 w-5' />
+                  <ArrowLeft className='h-5 w-5' aria-hidden='true' />
                 </Button>
               </Link>
               <Link href='#pricing'>

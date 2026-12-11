@@ -2,25 +2,25 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Server, Shield, Zap, Globe, Lock, CheckCircle, Monitor, Cpu, HardDrive, Activity, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Server, Shield, Zap, Globe, Lock, CheckCircle, Monitor, Cpu, HardDrive, Activity, Terminal, Box, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import type { Plan } from '@/types/database';
 import { formatPriceEGP } from '@/lib/utils';
 
 const osOptions = [
-  { id: 'ubuntu-24', label: 'Ubuntu 24.04 LTS', icon: '🐧' },
-  { id: 'ubuntu-22', label: 'Ubuntu 22.04 LTS', icon: '🐧' },
-  { id: 'debian-12', label: 'Debian 12', icon: '🐧' },
-  { id: 'almalinux-9', label: 'AlmaLinux 9', icon: '🐧' },
-  { id: 'docker', label: 'Docker Ready', icon: '🐳' },
+  { id: 'ubuntu-24', label: 'Ubuntu 24.04 LTS', icon: Terminal },
+  { id: 'ubuntu-22', label: 'Ubuntu 22.04 LTS', icon: Terminal },
+  { id: 'debian-12', label: 'Debian 12', icon: Box },
+  { id: 'almalinux-9', label: 'AlmaLinux 9', icon: Server },
+  { id: 'docker', label: 'Docker Ready', icon: Layers },
 ];
 
 const trustItems = [
   { icon: Cpu, label: 'معالجات KVM مخصصة', detail: 'AMD EPYC / Intel Xeon' },
   { icon: HardDrive, label: 'أقراص NVMe فائقة السرعة', detail: 'RAID-10، IOPS عالي' },
   { icon: Shield, label: 'حماية Anti-DDoS مدمجة', detail: 'Layer 3/4/7 تلقائية' },
-  { icon: Globe, label: 'دفع بالجنيه المصري', detail: 'InstaPay & فودافون كاش' },
+  { icon: Globe, label: 'دفع بالجنيه المصري', detail: 'عبر InstaPay وفودافون كاش' },
 ];
 
 export function Hero({ plans }: { plans: Plan[] }) {
@@ -71,21 +71,21 @@ export function Hero({ plans }: { plans: Plan[] }) {
               <div className='mb-6 inline-flex items-baseline gap-1 bg-primary/5 border border-primary/20 rounded-lg px-4 py-3'>
                 <span className='text-sm text-muted-foreground'>تبدأ الباقات من</span>
                 <span className='text-3xl font-bold text-foreground tabular-nums dir-ltr'>
-                  {minPrice > 0 ? minPrice.toLocaleString('ar-EG') : '—'}
+                  {minPrice > 0 ? minPrice.toLocaleString('en-US') : '—'}
                 </span>
                 <span className='text-sm text-muted-foreground'>ج.م / شهرياً</span>
               </div>
 
               {/* CTAs */}
-              <div className='flex flex-col sm:flex-row items-start justify-end gap-4 mb-10'>
+              <div className='flex flex-col sm:flex-row items-stretch justify-end gap-3 mb-10'>
                 <Link href='#pricing'>
-                  <Button size='lg' className='w-full sm:w-auto gap-2'>
+                  <Button size='lg' className='w-full sm:w-auto gap-2 h-12 justify-center'>
                     اختر باقتك الآن
-                    <ArrowRight className='h-5 w-5' aria-hidden='true' />
+                    <ArrowLeft className='h-5 w-5' aria-hidden='true' />
                   </Button>
                 </Link>
                 <Link href='/contact' className='w-full sm:w-auto'>
-                  <Button variant='outline' size='lg' className='w-full'>
+                  <Button variant='outline' size='lg' className='w-full h-12 justify-center'>
                     تواصل مع الدعم
                   </Button>
                 </Link>
@@ -97,20 +97,20 @@ export function Hero({ plans }: { plans: Plan[] }) {
               <Card className='border-border bg-card shadow-xl'>
                 {/* OS Tabs */}
                 <div className='mb-4 border-b border-border'>
-                  <div className='flex gap-1 p-1 bg-muted/50 rounded-t-lg' role='tablist'>
+                  <div className='flex gap-1 p-1 bg-muted/50 rounded-t-lg overflow-x-auto pb-1 no-scrollbar' role='tablist'>
                     {osOptions.map((os, index) => (
                       <button
                         key={os.id}
                         onClick={() => setSelectedOS(index)}
                         role='tab'
                         aria-selected={selectedOS === index}
-                        className={`flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-all duration-150 ${
+                        className={`flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-all duration-150 whitespace-nowrap shrink-0 ${
                           selectedOS === index
                             ? 'bg-background text-foreground shadow-sm'
                             : 'text-muted-foreground hover:text-foreground'
                         }`}
                       >
-                        <span className='text-base'>{os.icon}</span>
+                        <os.icon className='h-4 w-4' aria-hidden='true' />
                         <span>{os.label}</span>
                       </button>
                     ))}
@@ -158,19 +158,19 @@ export function Hero({ plans }: { plans: Plan[] }) {
                       </div>
                       <div>
                         <p className='text-xl font-bold text-foreground tabular-nums dir-ltr'>1</p>
-                        <p className='text-xs text-muted-foreground'>Gbps</p>
+                        <p className='text-xs text-muted-foreground'><span dir="ltr" className="inline-block">Gbps</span></p>
                       </div>
                     </div>
                   </div>
 
                   <div className='flex items-center gap-3 pt-2 border-t border-border'>
-                    <Button variant='outline' size='sm' className='flex-1'>
+                    <Button variant='outline' size='sm' className='flex-1 whitespace-nowrap'>
                       إعادة تشغيل
                     </Button>
-                    <Button variant='outline' size='sm' className='flex-1'>
+                    <Button variant='outline' size='sm' className='flex-1 whitespace-nowrap'>
                       إعادة تثبيت
                     </Button>
-                    <Button variant='secondary' size='sm' className='flex-1'>
+                    <Button variant='secondary' size='sm' className='flex-1 whitespace-nowrap'>
                       Console
                     </Button>
                   </div>

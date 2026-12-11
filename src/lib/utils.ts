@@ -5,19 +5,12 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatPriceEGP(amount: number, options?: { arabicNumerals?: boolean }): string {
-  const formatted = new Intl.NumberFormat('ar-EG', {
-    style: 'currency',
-    currency: 'EGP',
+export function formatPriceEGP(amount: number): string {
+  const formatted = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount);
-
-  if (options?.arabicNumerals) {
-    const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'] as const;
-    return formatted.replace(/[0-9]/g, (digit) => digits[Number(digit)] ?? digit);
-  }
-  return formatted;
+  return `${formatted} ج.م / شهرياً`;
 }
 
 export function formatDateArabic(date: string | Date, options?: Intl.DateTimeFormatOptions): string {

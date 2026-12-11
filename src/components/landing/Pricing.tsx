@@ -3,7 +3,7 @@
 import { createBrowserClient } from '@supabase/ssr';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Check, Server, HardDrive, Cpu, Activity, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Check, Server, HardDrive, Cpu, Activity, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -15,11 +15,27 @@ interface PricingProps {
   initialPlans?: Plan[];
 }
 
+function getPlanDescription(planName: string): string {
+  const name = planName.toLowerCase();
+  if (name.includes('1') || name.includes('starter') || name.includes('basic')) {
+    return 'مثالية للمواقع الصغيرة وبوتات التليجرام وبيئات التطوير';
+  }
+  if (name.includes('2') || name.includes('standard') || name.includes('pro')) {
+    return 'مناسبة للمتاجر المتوسطة وتطبيقات الويب النشطة';
+  }
+  if (name.includes('3') || name.includes('advanced') || name.includes('business')) {
+    return 'مصممة للمشاريع عالية الزيارات وسيرفرات الألعاب';
+  }
+  if (name.includes('4') || name.includes('enterprise') || name.includes('premium')) {
+    return 'قوة قصوى للتطبيقات الثقيلة وقواعد البيانات الضخمة';
+  }
+  return 'باقة VPS أوروبية عالية الأداء';
+}
+
 export function Pricing({ initialPlans }: PricingProps) {
   const [plans, setPlans] = useState<Plan[] | null>(initialPlans ?? null);
   const [loading, setLoading] = useState(!initialPlans);
   const [error, setError] = useState<string | null>(null);
-  const [tableScroll, setTableScroll] = useState(0);
 
   useEffect(() => {
     if (initialPlans) return;
@@ -51,19 +67,19 @@ export function Pricing({ initialPlans }: PricingProps) {
   }, [initialPlans]);
 
   const planFeatures = [
-    { icon: Cpu, key: 'vcpu', label: 'vCPU', getValue: (p: Plan) => p.vcpu + ' أنوية' },
-    { icon: Server, key: 'ram', label: 'RAM', getValue: (p: Plan) => p.ram_gb + ' جيجابايت' },
-    { icon: HardDrive, key: 'storage', label: 'NVMe SSD', getValue: (p: Plan) => p.storage_gb + ' جيجابايت' },
+    { icon: Cpu, key: 'vcpu', label: 'vCPU', getValue: (p: Plan) => p.vcpu.toString() },
+    { icon: Server, key: 'ram', label: 'RAM', getValue: (p: Plan) => `${p.ram_gb} جيجابايت` },
+    { icon: HardDrive, key: 'storage', label: 'NVMe', getValue: (p: Plan) => `${p.storage_gb} جيجابايت` },
     { icon: Activity, key: 'bandwidth', label: 'النطاق الترددي', getValue: (p: Plan) => p.bandwidth },
   ];
 
   const includedFeatures = [
     { icon: Check, label: 'حماية Anti-DDoS' },
-    { icon: Check, label: 'وصول جذر كامل' },
+    { icon: Check, label: 'صلاحية Root كاملة' },
     { icon: Check, label: 'نسخ احتياطية يومية' },
-    { icon: Check, label: 'سعة 99.9%' },
+    { icon: Check, label: 'استقرار شبكة 99.9% Uptime' },
     { icon: Check, label: 'IPv4 مخصص' },
-    { icon: Check, label: 'إعادة تثبيت OS' },
+    { icon: Check, label: 'إعادة تثبيت النظام بنقرة واحدة' },
   ];
 
   const comparisonHeaders = [
@@ -73,9 +89,9 @@ export function Pricing({ initialPlans }: PricingProps) {
     { key: 'storage', label: 'NVMe', width: 'w-24' },
     { key: 'bandwidth', label: 'النطاق الترددي', width: 'w-32' },
     { key: 'ipv4', label: 'IPv4', width: 'w-20' },
-    { key: 'root', label: 'Root Access', width: 'w-28' },
+    { key: 'root', label: 'Root', width: 'w-20' },
     { key: 'reinstall', label: 'إعادة تثبيت', width: 'w-28' },
-    { key: 'support', label: 'الدعم', width: 'w-28' },
+    { key: 'support', label: 'الدعم', width: 'w-24' },
     { key: 'price', label: 'السعر/شهر', width: 'w-28' },
   ];
 
@@ -170,16 +186,16 @@ export function Pricing({ initialPlans }: PricingProps) {
                 {/* Plan Name */}
                 <div className='mb-4 text-right'>
                   <h3 className='text-xl font-bold text-foreground'>{plan.name}</h3>
-                  <p className='text-muted-foreground text-sm mt-1'>الباقة المثالية للمشاريع المتوسطة</p>
+                  <p className='text-muted-foreground text-sm mt-1'>{getPlanDescription(plan.name)}</p>
                 </div>
 
                 {/* Price & CTA - Hostinger Style: CTA ABOVE specs */}
                 <div className='mb-6'>
                   <div className='mb-4 flex items-baseline gap-1 justify-end'>
                     <span className='text-4xl sm:text-5xl font-bold text-foreground dir-ltr tabular-nums'>
-                      {formatPriceEGP(plan.price_egp).replace('EGP', '').replace('ج.م', '').trim()}
+                      {formatPriceEGP(plan.price_egp).replace('ج.م / شهرياً', '').trim()}
                     </span>
-                    <span className='text-muted-foreground text-sm self-end mb-1'>/ شهرياً</span>
+                    <span className='text-muted-foreground text-sm self-end mb-1'>ج.م / شهرياً</span>
                   </div>
 
                   <Link href={'/checkout/' + plan.id} className='block'>
@@ -190,33 +206,31 @@ export function Pricing({ initialPlans }: PricingProps) {
                       size='lg'
                     >
                       اطلب هذه الباقة
-                      <ArrowRight className='h-4 w-4' />
+                      <ArrowLeft className='h-4 w-4' />
                     </Button>
                   </Link>
                 </div>
 
-                {/* Specs List */}
-                <ul className='space-y-3 mb-6 flex-1' role='list'>
+                {/* Specs List - Compact horizontal rows */}
+                <ul className='space-y-2.5 mb-6 flex-1 border-t border-border pt-4' role='list'>
                   {planFeatures.map((feature) => (
-                    <li key={feature.key} className='flex items-center gap-3'>
-                      <feature.icon className='h-5 w-5 text-primary flex-shrink-0' aria-hidden='true' />
-                      <div className='text-right'>
+                    <li key={feature.key} className='flex items-center justify-between py-2.5 border-b border-border/50 last:border-0'>
+                      <div className='flex items-center gap-3 text-right'>
+                        <feature.icon className='h-5 w-5 text-primary flex-shrink-0' aria-hidden='true' />
                         <span className='text-sm text-muted-foreground'>{feature.label}</span>
-                        <div className='text-sm font-medium text-foreground dir-ltr tabular-nums'>
-                          {feature.getValue(plan)}
-                        </div>
                       </div>
+                      <span className='text-sm font-semibold text-foreground dir-ltr tabular-nums'>{feature.getValue(plan)}</span>
                     </li>
                   ))}
                 </ul>
 
-                {/* Included Features */}
-                <div className='border-t border-border pt-4'>
-                  <ul className='space-y-2 mb-6 text-sm text-muted-foreground' role='list'>
+                {/* Included Features - Fixed RTL alignment */}
+                <div className='pt-4'>
+                  <ul className='space-y-2.5 text-right' role='list'>
                     {includedFeatures.map((feature) => (
-                      <li key={feature.label} className='flex items-center gap-2 justify-end'>
+                      <li key={feature.label} className='flex items-center justify-start gap-2.5'>
                         <feature.icon className='h-4 w-4 text-emerald-500 flex-shrink-0' />
-                        <span>{feature.label}</span>
+                        <span className='text-sm text-muted-foreground'>{feature.label}</span>
                       </li>
                     ))}
                   </ul>
@@ -228,11 +242,14 @@ export function Pricing({ initialPlans }: PricingProps) {
 
         {/* Full Comparison Table */}
         <div className='mb-12'>
-          <h3 className='text-2xl font-bold text-foreground text-center mb-8'>
+          <h3 className='text-2xl font-bold text-foreground text-center mb-6'>
             مقارنة تفصيلية بين الباقات
           </h3>
-          <div className='comparison-table-wrapper overflow-x-auto rounded-lg border border-border'>
-            <table className='w-full min-w-[900px] text-right' role='table'>
+          <p className='text-sm text-muted-foreground text-center md:hidden mb-4'>
+            اسحب الجدول أفقياً لمقارنة جميع المواصفات <ArrowLeft className='h-4 w-4 inline ml-1' aria-hidden='true' />
+          </p>
+          <div className='w-full overflow-x-auto rounded-lg border border-border'>
+            <table className='w-full min-w-[720px] text-right border-collapse' role='table'>
               <thead>
                 <tr className='bg-muted/50 border-b border-border'>
                   {comparisonHeaders.map((header) => (
@@ -255,7 +272,7 @@ export function Pricing({ initialPlans }: PricingProps) {
                     }`}
                   >
                     <td className='px-4 py-4 font-medium text-foreground whitespace-nowrap'>
-                      <div className='flex items-center gap-2'>
+                      <div className='flex items-center gap-2 justify-end'>
                         <span>{plan.name}</span>
                         {index === recommendedIndex && (
                           <Badge variant='primary' className='px-2 py-0.5 text-xs'>
@@ -279,7 +296,7 @@ export function Pricing({ initialPlans }: PricingProps) {
                     </td>
                     <td className='px-4 py-4 text-center text-foreground'>24/7 عربي</td>
                     <td className='px-4 py-4 text-center font-bold text-foreground tabular-nums'>
-                      {formatPriceEGP(plan.price_egp).replace('EGP', '').replace('ج.م', '').trim()} ج.م
+                      {formatPriceEGP(plan.price_egp)}
                     </td>
                   </tr>
                 ))}

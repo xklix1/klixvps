@@ -97,13 +97,17 @@ export function Navbar() {
       <div className="announcement-bar border-b border-navy-border">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-10 text-sm font-medium">
-            <span className="flex items-center gap-2">
+            <span className="flex items-center gap-2 hidden sm:inline-flex">
               <Server className="h-4 w-4" aria-hidden="true" />
               بنية OVHcloud الأوروبية | دفع محلي فوري عبر InstaPay وفودافون كاش — بدون بطاقات دولية
             </span>
+            <span className="flex items-center gap-2 sm:hidden">
+              <Server className="h-4 w-4" aria-hidden="true" />
+              بنية OVHcloud الأوروبية • دفع عبر InstaPay وفودافون كاش
+            </span>
             <Link
               href="#pricing"
-              className="flex items-center gap-1 text-primary hover:underline font-semibold transition-colors"
+              className="flex items-center gap-1 text-primary hover:underline font-semibold transition-colors hidden sm:inline-flex"
             >
               استعرض الباقات
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
