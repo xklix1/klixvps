@@ -5,6 +5,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { AdminPanelClient } from './AdminPanelClient';
 import type { OrderWithProfile } from '@/types/database';
+import { logger } from '@/lib/logger';
 
 export const metadata: Metadata = {
   title: 'لوحة الإدارة',
@@ -39,7 +40,7 @@ async function getAdminData() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    console.error('Admin orders fetch error:', error);
+    logger.error('Admin orders fetch error', { error });
     return { user, isAdmin: true, orders: [] };
   }
 

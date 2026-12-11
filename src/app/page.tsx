@@ -5,6 +5,7 @@ import { Footer } from '@/components/layout/Footer';
 import { Hero, Features, OSTemplates, Testimonials, FAQ, CTA } from '@/components/landing/Hero';
 import { Pricing } from '@/components/landing/Pricing';
 import type { Plan } from '@/types/database';
+import { logger } from '@/lib/logger';
 
 export const metadata: Metadata = {
   title: 'استضافة سحابية فائقة السرعة في مصر',
@@ -20,7 +21,7 @@ async function getPlans(): Promise<Plan[]> {
     .order('price_egp', { ascending: true });
 
   if (error) {
-    console.error('Failed to fetch plans:', error);
+    logger.error('Failed to fetch plans', { error });
     return [];
   }
   return data ?? [];
