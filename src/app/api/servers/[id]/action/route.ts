@@ -4,6 +4,7 @@ import { serversRateLimiter, applyRateLimit } from '@/lib/rate-limit';
 import { serverActionSchema } from '@/lib/validations';
 import { validateSchema } from '@/lib/validations';
 import { controlVps, reinstallVps, getVpsDetails, OvhApiError } from '@/lib/ovh';
+import { logger } from '@/lib/logger';
 
 export async function POST(
   request: NextRequest,
@@ -134,13 +135,13 @@ export async function POST(
     });
   } catch (error) {
     if (error instanceof OvhApiError) {
-      console.error('OVH action error:', error.message);
+      logger.error('OVH action error', { error: error.message, action, serverId: id });
       return NextResponse.json(
         { error: 'فشل ' + action + ': ' + error.message },
         { status: error.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 500 }
       );
     }
-    console.error('Unexpected action error:', error);
+    logger.error('Unexpected action error', { error, action, serverId: id });
     return NextResponse.json(
       { error: 'حدث خطأ غير متوقع' },
       { status: 500 }

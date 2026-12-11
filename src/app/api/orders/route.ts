@@ -4,6 +4,7 @@ import { ordersRateLimiter, applyRateLimit } from '@/lib/rate-limit';
 import { checkoutSchema } from '@/lib/validations';
 import { validateSchema } from '@/lib/validations';
 import { RECEIPT_MAX_SIZE } from '@/lib/constants';
+import { logger } from '@/lib/logger';
 
 export async function POST(request: NextRequest) {
   const rateLimitResponse = await applyRateLimit(request, ordersRateLimiter);
@@ -98,7 +99,7 @@ export async function POST(request: NextRequest) {
       });
 
     if (uploadError) {
-      console.error('Receipt upload failed:', uploadError);
+      logger.error('Receipt upload failed', { uploadError, userId: user.id });
       return NextResponse.json(
         { error: 'فشل رفع الإيصال. يرجى المحاولة مرة أخرى.' },
         { status: 500 }
@@ -123,7 +124,7 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (orderError) {
-    console.error('Order creation failed:', orderError);
+    logger.error('Order creation failed', { orderError, userId: user.id, planId });
     if (receiptUrl) {
       await supabase.storage.from('receipts').remove([receiptUrl]);
     }

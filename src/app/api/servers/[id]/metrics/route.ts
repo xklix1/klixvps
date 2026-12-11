@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { serversRateLimiter, applyRateLimit } from '@/lib/rate-limit';
 import { getVpsDetails, getVpsMetrics, OvhApiError } from '@/lib/ovh';
+import { logger } from '@/lib/logger';
 
 export async function GET(
   request: NextRequest,
@@ -64,9 +65,9 @@ export async function GET(
       }
     } catch (error) {
       if (error instanceof OvhApiError) {
-        console.error('OVH sync error:', error.message);
+        logger.error('OVH sync error', { error: error.message, serverId: id });
       } else {
-        console.error('Unexpected sync error:', error);
+        logger.error('Unexpected sync error', { error, serverId: id });
       }
     }
   }
@@ -86,7 +87,7 @@ export async function GET(
     metrics = await getVpsMetrics(server.ovh_service_name, 'lastday');
   } catch (error) {
     if (error instanceof OvhApiError) {
-      console.error('Metrics fetch error:', error.message);
+      logger.error('Metrics fetch error', { error: error.message, serverId: id });
     }
     metrics = { cpu: [], memory: [], disk: { read: [], write: [] } };
   }

@@ -1,5 +1,6 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { logger } from '@/lib/logger';
 
 export async function GET(request: NextRequest) {
   const supabase = createClient();
@@ -34,7 +35,7 @@ export async function GET(request: NextRequest) {
     .order('created_at', { ascending: false });
 
   if (error) {
-    console.error('Admin orders fetch error:', error);
+    logger.error('Admin orders fetch error', { error });
     return NextResponse.json(
       { error: 'فشل جلب الطلبات' },
       { status: 500 }

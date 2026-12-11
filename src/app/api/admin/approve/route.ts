@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { adminApproveSchema } from '@/lib/validations';
 import { validateSchema } from '@/lib/validations';
 import { provisionNewVps, disableVpsAutoRenew, getVpsDetails, OvhApiError, listVps } from '@/lib/ovh';
+import { logger } from '@/lib/logger';
 
 export async function POST(request: NextRequest) {
   const supabase = createClient();
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest) {
       .eq('status', 'pending_approval');
 
     if (updateError) {
-      console.error('Order rejection failed:', updateError);
+      logger.error('Order rejection failed', { updateError, orderId });
       return NextResponse.json(
         { error: 'فشل رفض الطلب' },
         { status: 500 }
@@ -218,7 +219,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (serverError) {
-      console.error('Server insert failed:', serverError);
+      logger.error('Server insert failed', { serverError, orderId, ovhServiceName });
       await adminSupabase
         .from('orders')
         .update({ status: 'pending_approval' })
@@ -244,7 +245,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Approval error:', error);
+    logger.error('Approval error', { error, orderId });
 
     await adminSupabase
       .from('orders')
