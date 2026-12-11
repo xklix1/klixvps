@@ -3,8 +3,8 @@ import { Server, Mail, GitFork, X, CreditCard, Smartphone } from 'lucide-react';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
-  const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'support@klix.eg';
-  const supportContact = process.env.NEXT_PUBLIC_SUPPORT_CONTACT || 'الدعم عبر لوحة التحكم';
+  const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+  const hasSupportEmail = !!supportEmail;
 
   const footerLinks = {
     quick: [
@@ -12,20 +12,12 @@ export function Footer() {
       { label: 'مقارنة المواصفات', href: '/#features' },
       { label: 'الأنظمة والمراكز', href: '/#infrastructure' },
       { label: 'الأسئلة الشائعة', href: '/faq' },
-      { label: 'حالة الخدمة', href: '/status' },
     ],
     legal: [
       { label: 'شروط الخدمة', href: '/terms' },
       { label: 'سياسة الخصوصية', href: '/privacy' },
       { label: 'سياسة الاسترداد', href: '/refund' },
       { label: 'سياسة الكوكيز', href: '/cookies' },
-      { label: 'SLA', href: '/sla' },
-      { label: 'سياسة الاستخدام المقبول', href: '/terms#5-سياسة-الاستخدام-المقبول-aup' },
-    ],
-    support: [
-      { label: 'مركز المساعدة', href: '/help' },
-      { label: 'نظام التذاكر', href: '/tickets' },
-      { label: 'توثيق API', href: '/docs' },
     ],
   };
 
@@ -37,7 +29,7 @@ export function Footer() {
   return (
     <footer className="bg-navy text-navy-foreground border-t border-navy-border" role="contentinfo">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="xl:grid xl:grid-cols-4 xl:gap-8">
+        <div className="xl:grid xl:grid-cols-4 xl:gap-10">
           {/* Brand Column */}
           <div className="space-y-6 xl:col-span-1">
             <Link href="/" className="flex items-center space-x-3 rtl:space-x-reverse" aria-label="KLIX - الصفحة الرئيسية">
@@ -106,16 +98,22 @@ export function Footer() {
                 الدعم الفني
               </h3>
               <ul className="space-y-3" role="list">
-                {footerLinks.support.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-sm text-navy-foreground/60 hover:text-primary transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
+                <li>
+                  <Link
+                    href="/login"
+                    className="text-sm text-navy-foreground/60 hover:text-primary transition-colors"
+                  >
+                    تسجيل الدخول
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/register"
+                    className="text-sm text-navy-foreground/60 hover:text-primary transition-colors"
+                  >
+                    إنشاء حساب
+                  </Link>
+                </li>
               </ul>
             </div>
 
@@ -123,12 +121,22 @@ export function Footer() {
               <h3 className="text-sm font-semibold text-navy-foreground uppercase tracking-wider mb-3">
                 تواصل معنا
               </h3>
-              <div className="flex items-center gap-3 text-sm text-navy-foreground/70">
-                <Mail className="h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
-                <a href={`mailto:${supportEmail}`} className="text-primary hover:underline">
-                  {supportEmail}
-                </a>
-              </div>
+              {hasSupportEmail ? (
+                <div className="flex items-center gap-3 text-sm text-navy-foreground/70">
+                  <Mail className="h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
+                  <a href={`mailto:${supportEmail}`} className="text-primary hover:underline">
+                    {supportEmail}
+                  </a>
+                </div>
+              ) : (
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                >
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                  الدعم الفني عبر لوحة التحكم
+                </Link>
+              )}
             </div>
           </div>
         </div>

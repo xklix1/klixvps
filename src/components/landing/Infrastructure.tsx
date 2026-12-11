@@ -1,16 +1,16 @@
 'use client';
 
-import { Server, Globe, HardDrive, Cpu, Shield, Lock, CheckCircle, MapPin } from 'lucide-react';
+import { Server, Globe, HardDrive, Cpu, Shield, Lock, CheckCircle, MapPin, Terminal, Box, Layers, Crown, Database } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 
 const osList = [
-  { id: 'ubuntu-24', label: 'Ubuntu 24.04 LTS', version: 'أحدث طويل الدعم', color: 'bg-orange-500' },
-  { id: 'ubuntu-22', label: 'Ubuntu 22.04 LTS', version: 'مستقر ومختبر', color: 'bg-orange-500' },
-  { id: 'debian-12', label: 'Debian 12', version: 'خفيف وآمن', color: 'bg-purple-600' },
-  { id: 'almalinux-9', label: 'AlmaLinux 9', version: 'مؤسسي RHEL متوافق', color: 'bg-sky-500' },
-  { id: 'rocky-9', label: 'Rocky Linux 9', version: 'إنتاجي ومستقر', color: 'bg-teal-500' },
-  { id: 'docker', label: 'Docker Ready', version: 'حاويات جاهزة', color: 'bg-blue-500' },
+  { id: 'ubuntu-24', label: 'Ubuntu 24.04 LTS', version: 'أحدث طويل الدعم', icon: Terminal, iconColor: 'text-orange-500', bgColor: 'bg-orange-500/10' },
+  { id: 'ubuntu-22', label: 'Ubuntu 22.04 LTS', version: 'مستقر ومختبر', icon: Terminal, iconColor: 'text-orange-500', bgColor: 'bg-orange-500/10' },
+  { id: 'debian-12', label: 'Debian 12', version: 'خفيف وآمن', icon: Shield, iconColor: 'text-purple-600', bgColor: 'bg-purple-600/10' },
+  { id: 'almalinux-9', label: 'AlmaLinux 9', version: 'مؤسسي RHEL متوافق', icon: Crown, iconColor: 'text-sky-500', bgColor: 'bg-sky-500/10' },
+  { id: 'rocky-9', label: 'Rocky Linux 9', version: 'إنتاجي ومستقر', icon: Server, iconColor: 'text-teal-500', bgColor: 'bg-teal-500/10' },
+  { id: 'docker', label: 'Docker Ready', version: 'حاويات جاهزة', icon: Box, iconColor: 'text-blue-500', bgColor: 'bg-blue-500/10' },
 ];
 
 const datacenters = [
@@ -52,16 +52,18 @@ export function Infrastructure() {
           <h3 className='text-xl font-semibold text-navy-foreground mb-8 text-center'>
             أنظمة التشغيل المدعومة
           </h3>
-          <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4'>
+          <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 min-w-0 max-w-full'>
             {osList.map((os) => (
               <Card
                 key={os.id}
                 variant='outlined'
                 padding='md'
-                className='border-navy-border bg-navy/50 hover:border-primary/30 transition-colors text-center'
+                className='border-navy-border bg-navy/50 hover:border-primary/30 transition-colors text-center min-w-0'
               >
-                <div className='w-12 h-12 rounded-lg mx-auto mb-3 flex items-center justify-center'>
-                  <div className={`${os.color} w-8 h-8 rounded-lg`} aria-hidden='true' />
+                <div className='w-14 h-14 rounded-lg mx-auto mb-3 flex items-center justify-center'>
+                  <div className={`${os.bgColor} w-10 h-10 rounded-lg flex items-center justify-center`} aria-hidden='true'>
+                    <os.icon className={`${os.iconColor} h-6 w-6`} aria-hidden='true' />
+                  </div>
                 </div>
                 <h4 className='font-semibold text-navy-foreground mb-1'>{os.label}</h4>
                 <p className='text-sm text-navy-foreground/60'>{os.version}</p>
@@ -75,13 +77,13 @@ export function Infrastructure() {
           <h3 className='text-xl font-semibold text-navy-foreground mb-8 text-center'>
             مراكز البيانات الأوروبية
           </h3>
-          <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-6 min-w-0 max-w-full'>
             {datacenters.map((dc, index) => (
               <Card
                 key={dc.country}
                 variant='outlined'
                 padding='lg'
-                className='border-navy-border bg-navy/50 hover:border-primary/30 transition-colors'
+                className='border-navy-border bg-navy/50 hover:border-primary/30 transition-colors min-w-0'
               >
                 <div className='flex items-center gap-3 mb-4'>
                   <MapPin className='h-6 w-6 text-primary' aria-hidden='true' />

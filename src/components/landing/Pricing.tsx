@@ -32,6 +32,20 @@ function getPlanDescription(planName: string): string {
   return 'باقة VPS أوروبية عالية الأداء';
 }
 
+function formatBandwidthLTR(bandwidth: string): string {
+  // Ensure bandwidth displays correctly in LTR: "400 Mbps Unmetered", "1 Gbps Unmetered", etc.
+  const bw = bandwidth.trim();
+  if (bw.includes('Gbps')) {
+    const num = bw.replace('Gbps', '').replace('Unmetered', '').trim();
+    return `<span dir="ltr" class="inline-block unicode-bidi-isolate font-medium">${num} Gbps Unmetered</span>`;
+  }
+  if (bw.includes('Mbps')) {
+    const num = bw.replace('Mbps', '').replace('Unmetered', '').trim();
+    return `<span dir="ltr" class="inline-block unicode-bidi-isolate font-medium">${num} Mbps Unmetered</span>`;
+  }
+  return `<span dir="ltr" class="inline-block unicode-bidi-isolate font-medium">${bw}</span>`;
+}
+
 export function Pricing({ initialPlans }: PricingProps) {
   const [plans, setPlans] = useState<Plan[] | null>(initialPlans ?? null);
   const [loading, setLoading] = useState(!initialPlans);
@@ -84,15 +98,11 @@ export function Pricing({ initialPlans }: PricingProps) {
 
   const comparisonHeaders = [
     { key: 'name', label: 'الباقة', width: 'w-40' },
-    { key: 'vcpu', label: 'vCPU', width: 'w-20' },
-    { key: 'ram', label: 'RAM', width: 'w-24' },
-    { key: 'storage', label: 'NVMe', width: 'w-24' },
-    { key: 'bandwidth', label: 'النطاق الترددي', width: 'w-32' },
-    { key: 'ipv4', label: 'IPv4', width: 'w-20' },
-    { key: 'root', label: 'Root', width: 'w-20' },
-    { key: 'reinstall', label: 'إعادة تثبيت', width: 'w-28' },
-    { key: 'support', label: 'الدعم', width: 'w-24' },
-    { key: 'price', label: 'السعر/شهر', width: 'w-28' },
+    { key: 'vcpu', label: 'المعالج', width: 'w-24' },
+    { key: 'ram', label: 'الذاكرة', width: 'w-24' },
+    { key: 'storage', label: 'التخزين', width: 'w-24' },
+    { key: 'bandwidth', label: 'الشبكة', width: 'w-32' },
+    { key: 'price', label: 'السعر الشهري', width: 'w-28' },
   ];
 
   if (loading) {
@@ -103,9 +113,9 @@ export function Pricing({ initialPlans }: PricingProps) {
             <Skeleton className='h-8 w-48 mx-auto' variant='text' />
             <Skeleton className='h-6 w-64 mx-auto mt-4' variant='text' />
           </div>
-          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6'>
+          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 min-w-0 max-w-full'>
             {Array.from({ length: 4 }).map((_, i) => (
-              <Card key={i} className='h-full' padding='lg'>
+              <Card key={i} className='h-full min-w-0' padding='lg'>
                 <Skeleton className='h-6 w-24' variant='text' />
                 <Skeleton className='h-10 w-20 mt-4' variant='text' />
                 <Skeleton className='h-4 w-full mt-6' variant='text' lines={4} />
@@ -161,13 +171,13 @@ export function Pricing({ initialPlans }: PricingProps) {
         </div>
 
         {/* Pricing Cards Grid */}
-        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16'>
+        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16 min-w-0 max-w-full'>
           {plans.map((plan, index) => {
             const isRecommended = index === recommendedIndex;
             return (
               <Card
                 key={plan.id}
-                className={`relative flex flex-col h-full transition-all duration-200 ${
+                className={`relative flex flex-col h-full transition-all duration-200 min-w-0 ${
                   isRecommended
                     ? 'border-2 border-primary shadow-xl bg-primary/5 pricing-card-hover ring-1 ring-primary/20'
                     : 'border-border hover:border-primary/30'
@@ -212,14 +222,14 @@ export function Pricing({ initialPlans }: PricingProps) {
                 </div>
 
                 {/* Specs List - Compact horizontal rows */}
-                <ul className='space-y-2.5 mb-6 flex-1 border-t border-border pt-4' role='list'>
+                <ul className='space-y-2.5 mb-6 flex-1 border-t border-border pt-4 min-w-0' role='list'>
                   {planFeatures.map((feature) => (
-                    <li key={feature.key} className='flex items-center justify-between py-2.5 border-b border-border/50 last:border-0'>
-                      <div className='flex items-center gap-3 text-right'>
+                    <li key={feature.key} className='flex items-center justify-between py-2.5 border-b border-border/50 last:border-0 min-w-0'>
+                      <div className='flex items-center gap-3 text-right min-w-0'>
                         <feature.icon className='h-5 w-5 text-primary flex-shrink-0' aria-hidden='true' />
-                        <span className='text-sm text-muted-foreground'>{feature.label}</span>
+                        <span className='text-sm text-muted-foreground truncate'>{feature.label}</span>
                       </div>
-                      <span className='text-sm font-semibold text-foreground dir-ltr tabular-nums'>{feature.getValue(plan)}</span>
+                      <span className='text-sm font-semibold text-foreground dir-ltr tabular-nums flex-shrink-0'>{feature.getValue(plan)}</span>
                     </li>
                   ))}
                 </ul>
@@ -241,21 +251,21 @@ export function Pricing({ initialPlans }: PricingProps) {
         </div>
 
         {/* Full Comparison Table */}
-        <div className='mb-12'>
+        <div className='mb-12 min-w-0 max-w-full'>
           <h3 className='text-2xl font-bold text-foreground text-center mb-6'>
             مقارنة تفصيلية بين الباقات
           </h3>
           <p className='text-sm text-muted-foreground text-center md:hidden mb-4'>
             اسحب الجدول أفقياً لمقارنة جميع المواصفات <ArrowLeft className='h-4 w-4 inline ml-1' aria-hidden='true' />
           </p>
-          <div className='w-full overflow-x-auto rounded-lg border border-border'>
-            <table className='w-full min-w-[720px] text-right border-collapse' role='table'>
+          <div className='w-full max-w-full overflow-x-auto rounded-lg border border-border min-w-0'>
+            <table className='w-full min-w-[680px] text-right border-collapse' role='table'>
               <thead>
-                <tr className='bg-muted/50 border-b border-border'>
+                <tr className='bg-slate-surface/50 dark:bg-slate-800/50 border-b border-border'>
                   {comparisonHeaders.map((header) => (
                     <th
                       key={header.key}
-                      className={`px-4 py-3 text-sm font-semibold text-foreground ${header.width} whitespace-nowrap`}
+                      className={`px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white ${header.width} whitespace-nowrap`}
                       style={{ minWidth: header.width.replace('w-', '') + 'rem' }}
                     >
                       {header.label}
@@ -268,10 +278,10 @@ export function Pricing({ initialPlans }: PricingProps) {
                   <tr
                     key={plan.id}
                     className={`border-b border-border/50 last:border-b-0 transition-colors ${
-                      index === recommendedIndex ? 'bg-primary/5' : 'hover:bg-muted/30'
+                      index === recommendedIndex ? 'bg-primary/5' : 'hover:bg-slate-surface/50 dark:hover:bg-slate-800/50'
                     }`}
                   >
-                    <td className='px-4 py-4 font-medium text-foreground whitespace-nowrap'>
+                    <td className='px-4 py-4 font-medium text-slate-900 dark:text-white whitespace-nowrap'>
                       <div className='flex items-center gap-2 justify-end'>
                         <span>{plan.name}</span>
                         {index === recommendedIndex && (
@@ -281,21 +291,16 @@ export function Pricing({ initialPlans }: PricingProps) {
                         )}
                       </div>
                     </td>
-                    <td className='px-4 py-4 text-center font-mono tabular-nums text-foreground'>{plan.vcpu}</td>
-                    <td className='px-4 py-4 text-center font-mono tabular-nums text-foreground'>{plan.ram_gb} GB</td>
-                    <td className='px-4 py-4 text-center font-mono tabular-nums text-foreground'>{plan.storage_gb} GB</td>
-                    <td className='px-4 py-4 text-center font-mono tabular-nums text-foreground'>{plan.bandwidth}</td>
-                    <td className='px-4 py-4 text-center text-foreground'>
-                      <Check className='h-4 w-4 text-emerald-500 mx-auto' aria-hidden='true' />
+                    <td className='px-4 py-4 text-center font-mono tabular-nums text-slate-900 dark:text-white'>{plan.vcpu}</td>
+                    <td className='px-4 py-4 text-center font-mono tabular-nums text-slate-900 dark:text-white'>{plan.ram_gb} GB</td>
+                    <td className='px-4 py-4 text-center font-mono tabular-nums text-slate-900 dark:text-white'>{plan.storage_gb} GB</td>
+                    <td className='px-4 py-4 text-center font-mono tabular-nums text-slate-900 dark:text-white'>
+                      {plan.bandwidth.includes('Gbps') 
+                        ? <span dir="ltr" className="inline-block unicode-bidi-isolate font-medium">{plan.bandwidth.replace('Gbps', '').replace('Unmetered', '').trim()} Gbps Unmetered</span>
+                        : <span dir="ltr" className="inline-block unicode-bidi-isolate font-medium">{plan.bandwidth.replace('Mbps', '').replace('Unmetered', '').trim()} Mbps Unmetered</span>
+                      }
                     </td>
-                    <td className='px-4 py-4 text-center text-foreground'>
-                      <Check className='h-4 w-4 text-emerald-500 mx-auto' aria-hidden='true' />
-                    </td>
-                    <td className='px-4 py-4 text-center text-foreground'>
-                      <Check className='h-4 w-4 text-emerald-500 mx-auto' aria-hidden='true' />
-                    </td>
-                    <td className='px-4 py-4 text-center text-foreground'>24/7 عربي</td>
-                    <td className='px-4 py-4 text-center font-bold text-foreground tabular-nums'>
+                    <td className='px-4 py-4 text-center font-bold text-slate-900 dark:text-white tabular-nums'>
                       {formatPriceEGP(plan.price_egp)}
                     </td>
                   </tr>

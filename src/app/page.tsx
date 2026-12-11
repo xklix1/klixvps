@@ -188,7 +188,7 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd[2]) }}
       />
       <Navbar />
-      <main className='pt-26 min-h-screen'>
+      <main className='pt-26 min-h-screen overflow-x-clip w-full'>
         <Hero plans={plans} />
         <Pricing initialPlans={plans} />
         <Features />
