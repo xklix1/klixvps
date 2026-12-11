@@ -71,7 +71,7 @@ export default function PrivacyPage() {
               <div className='space-y-3 text-slate-400 leading-relaxed'>
                 <p>لا نبيع بياناتك الشخصية. قد نشارك البيانات فقط في الحالات التالية:</p>
                 <ul className='list-disc list-inside space-y-2 ml-4'>
-                  <li><strong>مزودو البنية التحتية:</strong> OVHcloud (فرنسا/ألمانيا) لتوفير السيرفرات</li>
+                  <li><strong>مزودو البنية التحتية:</strong> مراكز بيانات أوروبية (فرنسا/ألمانيا) لتوفير السيرفرات</li>
                   <li><strong>مزودو الدفع:</strong> لمعالجة مدفوعات InstaPay/Vodafone Cash</li>
                   <li><strong>المعالجون الفرعيون:</strong> خدمات البريد الإلكتروني، التحليلات (مجهولة الهوية)</li>
                   <li><strong>المتطلبات القانونية:</strong> عند طلب السلطات المختصة بأمر قضائي</li>
@@ -140,7 +140,7 @@ export default function PrivacyPage() {
             <section>
               <h2 className='text-xl font-bold text-white mb-4'>8. خدمات الطرف الثالث</h2>
               <div className='space-y-3 text-slate-400 leading-relaxed'>
-                <p>قد تحتوي خدماتنا على روابط لمواقع طرف ثالث (OVHcloud، بوابات الدفع، وسائل التواصل). لسنا مسؤولين عن ممارسات الخصوصية لديهم. ننصح بمراجعة سياساتهم.</p>
+                <p>قد تحتوي خدماتنا على روابط لمواقع طرف ثالث (مراكز البيانات الأوروبية، بوابات الدفع، وسائل التواصل). لسنا مسؤولين عن ممارسات الخصوصية لديهم. ننصح بمراجعة سياساتهم.</p>
               </div>
             </section>
 
@@ -154,7 +154,7 @@ export default function PrivacyPage() {
             <section>
               <h2 className='text-xl font-bold text-white mb-4'>10. نقل البيانات دولياً</h2>
               <div className='space-y-3 text-slate-400 leading-relaxed'>
-                <p>بنية OVHcloud التحتية تقع في الاتحاد الأوروبي (فرنسا، ألمانيا، بريطانيا). نقل البيانات يتم بموجب بنود تعاقدية قياسية أو قرارات كفاية المفوضية الأوروبية.</p>
+                <p>بنية مراكز البيانات الأوروبية تقع في الاتحاد الأوروبي (فرنسا، ألمانيا، بريطانيا). نقل البيانات يتم بموجب بنود تعاقدية قياسية أو قرارات كفاية المفوضية الأوروبية.</p>
               </div>
             </section>
 

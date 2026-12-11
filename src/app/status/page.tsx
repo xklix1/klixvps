@@ -14,7 +14,7 @@ const services = [
   { name: 'لوحة التحكم', status: 'operational', description: 'إدارة الحسابات والطلبات', icon: Server },
   { name: 'API الفوترة', status: 'operational', description: 'معالجة المدفوعات والطلبات', icon: Activity },
   { name: 'توفير السيرفرات', status: 'operational', description: 'إنشاء وإدارة VPS', icon: HardDrive },
-  { name: 'الشبكة الأوروبية', status: 'operational', description: 'مراكز بيانات OVHcloud', icon: Globe },
+  { name: 'الشبكة الأوروبية', status: 'operational', description: 'مراكز بيانات أوروبية', icon: Globe },
   { name: 'نظام التذاكر', status: 'operational', description: 'الدعم الفني 24/7', icon: Info },
   { name: 'لوحة الإدارة', status: 'operational', description: 'إدارة الطلبات والمستخدمين', icon: Server },
 ];
