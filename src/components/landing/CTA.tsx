@@ -15,7 +15,7 @@ export function CTA() {
               جاهز للبدء؟ انشر أول خادم في دقائق
             </h2>
             <p className='text-lg text-muted-foreground mb-8'>
-              اختر باقتك، ادفع محلياً عبر InstaPay أو Vodafone Cash، واحصل على خادم VPS أوروبي جاهز للعمل فوراً.
+              اختر باقتك، ادفع محلياً عبر InstaPay أو فودافون كاش، واحصل على خادم VPS أوروبي جاهز للعمل فوراً.
               لا عقود طويلة، لا رسوم خفية.
             </p>
             <div className='flex flex-col sm:flex-row items-center justify-center gap-4'>

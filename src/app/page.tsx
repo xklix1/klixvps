@@ -4,7 +4,6 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { Hero } from '@/components/landing/Hero';
 import { Features } from '@/components/landing/Features';
-import { UseCases } from '@/components/landing/UseCases';
 import { Infrastructure } from '@/components/landing/Infrastructure';
 import { FAQ } from '@/components/landing/FAQ';
 import { CTA } from '@/components/landing/CTA';
@@ -189,12 +188,11 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd[2]) }}
       />
       <Navbar />
-      <main className='pt-16 min-h-screen'>
-        <Hero />
-        <Features />
-        <UseCases />
-        <Infrastructure />
+      <main className='pt-26 min-h-screen'>
+        <Hero plans={plans} />
         <Pricing initialPlans={plans} />
+        <Features />
+        <Infrastructure />
         <FAQ />
         <CTA />
       </main>

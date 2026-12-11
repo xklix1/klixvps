@@ -1,64 +1,117 @@
 'use client';
 
-import { Sparkles, HardDrive, Cpu, Activity, Shield, Lock } from 'lucide-react';
+import { Server, Globe, HardDrive, Cpu, Shield, Lock, CheckCircle, MapPin } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
 
-const infrastructure = [
+const osList = [
+  { id: 'ubuntu-24', label: 'Ubuntu 24.04 LTS', version: 'أحدث طويل الدعم', color: 'bg-orange-500' },
+  { id: 'ubuntu-22', label: 'Ubuntu 22.04 LTS', version: 'مستقر ومختبر', color: 'bg-orange-500' },
+  { id: 'debian-12', label: 'Debian 12', version: 'خفيف وآمن', color: 'bg-purple-600' },
+  { id: 'almalinux-9', label: 'AlmaLinux 9', version: 'مؤسسي RHEL متوافق', color: 'bg-sky-500' },
+  { id: 'rocky-9', label: 'Rocky Linux 9', version: 'إنتاجي ومستقر', color: 'bg-teal-500' },
+  { id: 'docker', label: 'Docker Ready', version: 'حاويات جاهزة', color: 'bg-blue-500' },
+];
+
+const datacenters = [
   {
-    icon: Sparkles,
-    title: 'بنية تحتية OVHcloud KVM',
-    description: 'خوادم افتراضية كاملة العزل (Full KVM Virtualization) على أحدث معالجات AMD EPYC / Intel Xeon في مراكز بيانات OVHcloud الأوروبية.',
+    country: 'فرنسا',
+    locations: ['Gravelines', 'Strasbourg', 'Roubaix'],
+    latency: '45-55ms',
+    details: 'أكبر مراكز OVHcloud، شبكة 10+ Tbps، Peering مباشر مع مصر',
   },
   {
-    icon: HardDrive,
-    title: 'تخزين NVMe SSD من فئة المؤسسات',
-    description: 'أقراص NVMe من فئة المؤسسات مع IOPS عالي وزمن وصول أقل من 1ms، مدعومة بـ RAID-10 للحماية من فقدان البيانات.',
+    country: 'ألمانيا',
+    locations: ['Frankfurt', 'Limburg'],
+    latency: '55-65ms',
+    details: 'مركز مالي أوروبي، اتصال DE-CIX، وقت تشغيل 99.99%',
   },
   {
-    icon: Cpu,
-    title: 'معالجات AMD EPYC / Intel Xeon الحديثة',
-    description: 'أحدث أجيال المعالجات مع نوى متعددة وترددات عالية، تضمن أداءً ثابتاً تحت الأحمال الثقيلة.',
-  },
-  {
-    icon: Activity,
-    title: 'شبكة 10+ Gbps مع Peering محسّن',
-    description: 'اتصال مباشر بمزودي الإنترنت الرئيسيين في مصر والشرق الأوسط عبر Peering محسّن، مما يضمن زمن انتقال أقل من 60ms.',
-  },
-  {
-    icon: Shield,
-    title: 'حماية DDoS مدمجة (Layer 3/4/7)',
-    description: 'حماية تلقائية متعددة الطبقات ضد هجمات حجب الخدمة الموزعة، مع قواعد مخصصة للتطبيقات الحرجة.',
-  },
-  {
-    icon: Lock,
-    title: 'عزل كامل وأمان مستوى المؤسسات',
-    description: 'عزل كامل على مستوى Kernel مع KVM، مفاتيح SSH افتراضية، وجدران حماية قابلة للتكوين لكل VPS.',
+    country: 'بولندا',
+    locations: ['Warsaw'],
+    latency: '60-70ms',
+    details: 'بوابة أوروبا الشرقية، شبكة حديثة، تكلفة تشغيل محسّنة',
   },
 ];
 
 export function Infrastructure() {
   return (
-    <section id='infrastructure' className='py-16 lg:py-24' aria-labelledby='infrastructure-title'>
+    <section id='infrastructure' className='py-16 lg:py-24 bg-navy text-navy-foreground' aria-labelledby='infrastructure-title'>
       <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
-        <div className='max-w-3xl mb-16'>
-          <h2 id='infrastructure-title' className='text-3xl sm:text-4xl font-bold text-foreground mb-4'>
-            بنية <span className='text-primary'>KLIX</span> التحتية
+        <div className='max-w-3xl mx-auto text-center mb-16'>
+          <h2 id='infrastructure-title' className='text-3xl sm:text-4xl font-bold text-navy-foreground mb-4'>
+            البنية <span className='text-primary'>التحتية</span> وأنظمة التشغيل
           </h2>
-          <p className='text-lg text-muted-foreground'>
-            مبنية على أحدث تقنيات OVHcloud الأوروبية لضمان الأداء والموثوقية
+          <p className='text-lg text-navy-foreground/70'>
+            مراكز بيانات أوروبية من الدرجة الأولى، وأنظمة تشغيل جاهزة للإنتاج
           </p>
         </div>
 
-        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-          {infrastructure.map((item) => (
-            <Card key={item.title} variant='outlined' padding='lg' className='hover:border-primary/30 transition-colors'>
-              <div className='w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center mb-4'>
-                <item.icon className='h-5 w-5 text-primary' aria-hidden='true' />
-              </div>
-              <h3 className='text-lg font-semibold text-foreground mb-2'>{item.title}</h3>
-              <p className='text-muted-foreground leading-relaxed'>{item.description}</p>
-            </Card>
-          ))}
+        {/* Supported Operating Systems Strip */}
+        <div className='mb-16'>
+          <h3 className='text-xl font-semibold text-navy-foreground mb-8 text-center'>
+            أنظمة التشغيل المدعومة
+          </h3>
+          <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4'>
+            {osList.map((os) => (
+              <Card
+                key={os.id}
+                variant='outlined'
+                padding='md'
+                className='border-navy-border bg-navy/50 hover:border-primary/30 transition-colors text-center'
+              >
+                <div className='w-12 h-12 rounded-lg mx-auto mb-3 flex items-center justify-center'>
+                  <div className={`${os.color} w-8 h-8 rounded-lg`} aria-hidden='true' />
+                </div>
+                <h4 className='font-semibold text-navy-foreground mb-1'>{os.label}</h4>
+                <p className='text-sm text-navy-foreground/60'>{os.version}</p>
+              </Card>
+            ))}
+          </div>
+        </div>
+
+        {/* European Datacenters Overview */}
+        <div>
+          <h3 className='text-xl font-semibold text-navy-foreground mb-8 text-center'>
+            مراكز البيانات الأوروبية
+          </h3>
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+            {datacenters.map((dc, index) => (
+              <Card
+                key={dc.country}
+                variant='outlined'
+                padding='lg'
+                className='border-navy-border bg-navy/50 hover:border-primary/30 transition-colors'
+              >
+                <div className='flex items-center gap-3 mb-4'>
+                  <MapPin className='h-6 w-6 text-primary' aria-hidden='true' />
+                  <div>
+                    <h4 className='text-lg font-semibold text-navy-foreground'>{dc.country}</h4>
+                    <p className='text-sm text-navy-foreground/60'>{dc.locations.join(' / ')}</p>
+                  </div>
+                </div>
+                <div className='space-y-3 mb-6'>
+                  <div className='flex items-center gap-2 text-sm text-navy-foreground/70'>
+                    <CheckCircle className='h-4 w-4 text-emerald-400 flex-shrink-0' aria-hidden='true' />
+                    <span>زمن انتقال إلى مصر: <span className='font-mono tabular-nums text-navy-foreground'>{dc.latency}</span></span>
+                  </div>
+                  <div className='flex items-center gap-2 text-sm text-navy-foreground/70'>
+                    <CheckCircle className='h-4 w-4 text-emerald-400 flex-shrink-0' aria-hidden='true' />
+                    <span>عزل KVM كامل</span>
+                  </div>
+                  <div className='flex items-center gap-2 text-sm text-navy-foreground/70'>
+                    <CheckCircle className='h-4 w-4 text-emerald-400 flex-shrink-0' aria-hidden='true' />
+                    <span>حماية DDoS Layer 3/4/7</span>
+                  </div>
+                  <div className='flex items-center gap-2 text-sm text-navy-foreground/70'>
+                    <CheckCircle className='h-4 w-4 text-emerald-400 flex-shrink-0' aria-hidden='true' />
+                    <span>تخزين NVMe RAID-10</span>
+                  </div>
+                </div>
+                <p className='text-sm text-navy-foreground/60 leading-relaxed'>{dc.details}</p>
+              </Card>
+            ))}
+          </div>
         </div>
       </div>
     </section>

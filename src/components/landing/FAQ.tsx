@@ -27,7 +27,7 @@ const faqs = [
   },
   {
     question: 'أين تقع مراكز البيانات؟',
-    answer: 'جميع السيرفرات في مراكز بيانات OVHcloud في أوروبا (فرنسا، ألمانيا، بريطانيا) مع زمن انتقال منخفض للشرق الأوسط.',
+    answer: 'جميع السيرفرات في مراكز بيانات OVHcloud في أوروبا (فرنسا، ألمانيا، بولندا) مع زمن انتقال منخفض للشرق الأوسط.',
   },
 ];
 
@@ -35,9 +35,9 @@ export function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id='faq' className='py-16 lg:py-24 bg-muted/30' aria-labelledby='faq-title'>
+    <section id='faq' className='py-16 lg:py-24 bg-slate-surface border-y border-slate-border' aria-labelledby='faq-title'>
       <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
-        <div className='max-w-3xl mb-16'>
+        <div className='max-w-3xl mx-auto text-center mb-16'>
           <h2 id='faq-title' className='text-3xl sm:text-4xl font-bold text-foreground mb-4'>
             الأسئلة <span className='text-primary'>الشائعة</span>
           </h2>
@@ -48,10 +48,15 @@ export function FAQ() {
 
         <div className='max-w-3xl mx-auto space-y-4'>
           {faqs.map((faq, index) => (
-            <Card key={faq.question} variant='outlined' padding='none' className='overflow-hidden'>
+            <Card
+              key={faq.question}
+              variant='outlined'
+              padding='none'
+              className='overflow-hidden border-border bg-background'
+            >
               <button
                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                className='w-full text-right p-6 flex items-center justify-between gap-4 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-card'
+                className='w-full text-right p-6 flex items-center justify-between gap-4 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background'
                 aria-expanded={openIndex === index}
               >
                 <span className='font-medium text-foreground text-lg pr-4'>{faq.question}</span>

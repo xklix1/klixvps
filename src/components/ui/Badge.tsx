@@ -2,7 +2,7 @@
 import { cn } from '@/lib/utils';
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  variant?: 'default' | 'success' | 'warning' | 'danger' | 'outline' | 'info';
+  variant?: 'default' | 'success' | 'warning' | 'danger' | 'outline' | 'info' | 'primary';
   size?: 'sm' | 'md';
   dot?: boolean;
 }
@@ -16,6 +16,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       danger: 'bg-red-500/15 text-red-400 dark:text-red-300 border border-red-500/30',
       outline: 'bg-transparent text-foreground border border-border',
       info: 'bg-primary/15 text-primary dark:text-primary border border-primary/30',
+      primary: 'bg-primary text-primary-foreground',
     };
 
     const sizes = {
@@ -42,7 +43,8 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
               variant === 'warning' && 'bg-yellow-400',
               variant === 'danger' && 'bg-red-400',
               variant === 'default' && 'bg-muted-foreground',
-              variant === 'outline' && 'bg-muted-foreground'
+              variant === 'outline' && 'bg-muted-foreground',
+              variant === 'primary' && 'bg-primary-foreground'
             )}
             aria-hidden="true"
           />

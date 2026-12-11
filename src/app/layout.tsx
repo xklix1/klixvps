@@ -5,7 +5,7 @@ import { Providers } from './providers';
 
 const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
   subsets: ['arabic', 'latin'],
-  weight: ['100', '200', '300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-ibm-plex-arabic',
   display: 'swap',
   preload: true,
@@ -71,7 +71,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang='ar' dir='rtl' className={ibmPlexSansArabic.variable + ' dark'}>
+    <html lang='ar' dir='rtl' className={ibmPlexSansArabic.variable}>
       <head>
         <link rel='preconnect' href='https://fonts.googleapis.com' />
         <link rel='preconnect' href='https://fonts.gstatic.com' crossOrigin='anonymous' />
@@ -79,7 +79,7 @@ export default function RootLayout({
         <link rel='apple-touch-icon' href='/apple-touch-icon.png' />
         <link rel='manifest' href='/manifest.json' />
       </head>
-      <body className={ibmPlexSansArabic.className + ' antialiased bg-slate-950 text-slate-100 min-h-screen'}>
+      <body className={ibmPlexSansArabic.className + ' antialiased min-h-screen'}>
         <Providers>{children}</Providers>
       </body>
     </html>
