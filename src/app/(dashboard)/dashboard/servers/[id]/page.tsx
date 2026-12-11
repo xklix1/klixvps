@@ -5,6 +5,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { ServerControlClient } from './ServerControlClient';
 import type { ServerWithPlan } from '@/types/database';
+import { Breadcrumbs, DashboardServerBreadcrumbs } from '@/components/layout/Breadcrumbs';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -27,6 +28,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: server?.hostname ?? 'سيرفر',
     description: 'لوحة تحكم السيرفر - ' + (planName ?? ''),
+    robots: { index: false, follow: false },
   };
 }
 
@@ -74,6 +76,9 @@ export default async function ServerPage({ params }: PageProps) {
     <>
       <Navbar />
       <main className='pt-16 min-h-screen bg-slate-950'>
+        <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8'>
+          <DashboardServerBreadcrumbs serverName={server.os_name} />
+        </div>
         <ServerControlClient initialServer={server} />
       </main>
       <Footer />

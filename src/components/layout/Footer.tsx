@@ -96,7 +96,7 @@ export function Footer() {
               © {currentYear} KLIX. جميع الحقوق محفوظة.
             </p>
             <p className="text-sm text-slate-500">
-              صُنع بـ ❤ في مصر للاستضافة العالمية
+              صُنع في مصر للاستضافة العالمية
             </p>
           </div>
         </div>

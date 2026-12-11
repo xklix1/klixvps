@@ -1,10 +1,10 @@
 ﻿'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
-import { Loader2, Copy, Check, Eye, EyeOff, Upload, FileImage, AlertCircle, CheckCircle, Server, HardDrive, Cpu, Activity } from 'lucide-react';
+import { Loader2, Copy, Check, Eye, EyeOff, Upload, FileImage, AlertCircle, CheckCircle, Server, HardDrive, Cpu, Activity, CreditCard, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select, type SelectOption } from '@/components/ui/Select';
@@ -21,11 +21,13 @@ import { Footer } from '@/components/layout/Footer';
 import { formatPriceEGP } from '@/lib/utils';
 import { copyToClipboard } from '@/lib/clipboard';
 import type { Plan } from '@/types/database';
+import { Breadcrumbs, CheckoutBreadcrumbs } from '@/components/layout/Breadcrumbs';
+import { useParams } from 'next/navigation';
 
 export default function CheckoutPage() {
-  const router = useRouter();
   const params = useParams();
   const planId = params.planId as string;
+  const router = useRouter();
   const { toast } = useToast();
 
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -219,7 +221,6 @@ export default function CheckoutPage() {
           message: err instanceof Error ? err.message : 'حدث خطأ غير متوقع',
         });
       }
-    } finally {
       setSubmitting(false);
     }
   };
@@ -286,11 +287,9 @@ export default function CheckoutPage() {
       <Navbar />
       <main className='pt-16 min-h-screen py-12 px-4'>
         <div className='mx-auto max-w-3xl'>
+          <CheckoutBreadcrumbs planName={plan.name} />
+          
           <div className='mb-8'>
-            <Link href='/' className='inline-flex items-center gap-3 mb-4 text-slate-400 hover:text-white transition-colors'>
-              <Server className='h-6 w-6' />
-              <span className='text-sm'>الرئيسية / الدفع</span>
-            </Link>
             <div className='flex items-center gap-4'>
               <div className='w-14 h-14 rounded-xl bg-brand-500/10 flex items-center justify-center'>
                 <Server className='h-7 w-7 text-brand-400' />
@@ -340,7 +339,7 @@ export default function CheckoutPage() {
           <Card className='mb-6' padding='lg'>
             <form onSubmit={handleSubmit} className='space-y-6' noValidate>
               <h2 className='text-lg font-semibold text-white flex items-center gap-2'>
-                <FileImage className='h-5 w-5' />
+                <FileText className='h-5 w-5' />
                 تفاصيل الطلب
               </h2>
 
@@ -365,14 +364,13 @@ export default function CheckoutPage() {
                 error={errors.hostname}
                 placeholder='server.example.com'
                 hint='يجب أن يكون RFC 1123 صالحاً (أحرف، أرقام، شرطات، نقاط)'
-                
               />
 
               <Separator />
 
               <h2 className='text-lg font-semibold text-white flex items-center gap-2'>
-                <Server className='h-5 w-5' />
-                طريقة الدفع
+                <CreditCard className='h-5 w-5' />
+                اختر طريقة الدفع
               </h2>
 
               <Select
@@ -427,13 +425,13 @@ export default function CheckoutPage() {
 
               <h2 className='text-lg font-semibold text-white flex items-center gap-2'>
                 <Upload className='h-5 w-5' />
-                إيصال الدفع
+                رفع إيصال الدفع
               </h2>
 
               <div className='space-y-3'>
                 <div
-                  className={receiptFile 
-                    ? 'relative border-2 border-dashed border-green-500 bg-green-500/5 rounded-xl p-6 text-center transition-colors' 
+                  className={receiptFile
+                    ? 'relative border-2 border-dashed border-green-500 bg-green-500/5 rounded-xl p-6 text-center transition-colors'
                     : 'relative border-2 border-dashed border-slate-700 hover:border-brand-500 rounded-xl p-6 text-center transition-colors'}
                   onClick={() => document.getElementById('receipt-input')?.click()}
                   onDragOver={(e) => { e.preventDefault(); }}

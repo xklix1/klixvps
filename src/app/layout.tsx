@@ -11,13 +11,16 @@ const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
   preload: true,
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://klixvps.vercel.app';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: 'KLIX — استضافة سحابية فائقة السرعة في مصر',
+    default: 'KLIX | استضافة سحابية وسيرفرات VPS أوروبية في مصر',
     template: '%s | KLIX',
   },
   description: 'خوادم VPS أوروبية فورية مع دفع محلي بالجنيه المصري (InstaPay، Vodafone Cash). حركة مرور غير محدودة، نسخ احتياطية يومية، حماية Anti-DDoS.',
-  keywords: ['VPS مصر', 'استضافة سحابية', 'InstaPay', 'Vodafone Cash', 'خوادم افتراضية', 'KLIX'],
+  keywords: ['VPS مصر', 'استضافة سحابية', 'InstaPay', 'Vodafone Cash', 'خوادم افتراضية', 'KLIX', 'سيرفرات VPS أوروبا', 'استضافة مصر'],
   authors: [{ name: 'KLIX' }],
   creator: 'KLIX',
   publisher: 'KLIX',
@@ -25,13 +28,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'ar_EG',
-    url: 'https://klix.eg',
+    url: siteUrl,
     siteName: 'KLIX',
-    title: 'KLIX — استضافة سحابية فائقة السرعة في مصر',
-    description: 'خوادم VPS أوروبية فورية مع دفع محلي بالجنيه المصري.',
+    title: 'KLIX | استضافة سحابية وسيرفرات VPS أوروبية في مصر',
+    description: 'خوادم VPS أوروبية فورية مع دفع محلي بالجنيه المصري (InstaPay، Vodafone Cash). حركة مرور غير محدودة، نسخ احتياطية يومية، حماية Anti-DDoS.',
     images: [
       {
-        url: '/og-image.png',
+        url: '/og-image',
         width: 1200,
         height: 630,
         alt: 'KLIX Cloud VPS',
@@ -40,8 +43,12 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'KLIX — استضافة سحابية فائقة السرعة',
-    description: 'خوادم VPS أوروبية مع دفع محلي بالجنيه المصري.',
+    title: 'KLIX | استضافة سحابية وسيرفرات VPS أوروبية في مصر',
+    description: 'خوادم VPS أوروبية فورية مع دفع محلي بالجنيه المصري.',
+    images: ['/og-image'],
+  },
+  alternates: {
+    canonical: '/',
   },
   verification: {
     google: 'google-site-verification-code',
@@ -68,6 +75,9 @@ export default function RootLayout({
       <head>
         <link rel='preconnect' href='https://fonts.googleapis.com' />
         <link rel='preconnect' href='https://fonts.gstatic.com' crossOrigin='anonymous' />
+        <link rel='icon' href='/icon.svg' type='image/svg+xml' />
+        <link rel='apple-touch-icon' href='/apple-touch-icon.png' />
+        <link rel='manifest' href='/manifest.json' />
       </head>
       <body className={ibmPlexSansArabic.className + ' antialiased bg-slate-950 text-slate-100 min-h-screen'}>
         <Providers>{children}</Providers>

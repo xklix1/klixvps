@@ -1,0 +1,86 @@
+# KLIX Cloud VPS Platform
+
+## Overview
+KLIX is a European cloud VPS hosting platform tailored for the Egyptian market. We provide high-performance virtual private servers hosted in OVHcloud's European data centers (France, Germany, UK) with local payment options in Egyptian Pounds (EGP) via InstaPay and Vodafone Cash.
+
+## Key Features
+- **European Infrastructure**: Servers hosted in OVHcloud EU data centers (Gravelines, Strasbourg, Frankfurt, London) with <60ms latency to Egypt
+- **Local Payment Methods**: Pay in EGP via InstaPay and Vodafone Cash — no international cards or wire transfers required
+- **Instant Provisioning**: VPS deployed and ready within minutes after admin approval
+- **Enterprise-Grade Protection**: Built-in Anti-DDoS protection, daily automated backups (7-day retention), 99.9% uptime SLA
+- **Full Root Access**: Complete SSH/RDP control, reinstall any OS (Ubuntu 22.04/24.04 LTS, Debian 12, CentOS Stream 9, Windows Server 2022)
+- **Arabic-First Support**: 24/7 technical support in Arabic via ticket system
+- **Transparent Pricing**: Monthly billing in EGP, no hidden fees, no long-term contracts
+
+## VPS Plans (2025 Models)
+| Plan | vCPU | RAM | NVMe Storage | Bandwidth | Price/Month (EGP) |
+|------|------|-----|--------------|-----------|-------------------|
+| VPS-1 | 4 | 8 GB | 75 GB | 400 Mbps Unmetered | 499 |
+| VPS-2 | 6 | 12 GB | 100 GB | 1 Gbps Unmetered | 850 |
+| VPS-3 | 8 | 24 GB | 200 GB | 1.5 Gbps Unmetered | 1,199 |
+| VPS-4 | 12 | 48 GB | 300 GB | 2 Gbps Unmetered | 2,100 |
+
+## Operating Systems Available
+- Ubuntu 24.04 LTS (Noble Numbat)
+- Ubuntu 22.04 LTS (Jammy Jellyfish)
+- Debian 12 (Bookworm)
+- CentOS Stream 9
+- Windows Server 2022 Standard (Desktop Experience)
+
+## Payment Methods
+- **InstaPay**: Instant bank transfer via Egyptian central bank network
+- **Vodafone Cash**: Mobile wallet payment via Vodafone Egypt
+- All prices in EGP, no currency conversion fees
+
+## Target Market
+Egyptian developers, startups, SMEs, and enterprises seeking European-grade cloud infrastructure with local payment convenience and Arabic support.
+
+## Technology Stack
+- **Frontend**: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS
+- **Backend**: Next.js API Routes, Supabase (PostgreSQL + Auth + Storage)
+- **Infrastructure**: OVHcloud EU API for VPS provisioning/management
+- **Auth**: Supabase Auth with email/password, session management
+- **Payments**: InstaPay & Vodafone Cash integration with receipt verification
+- **Monitoring**: Real-time VPS metrics (CPU, RAM, Disk I/O, Network)
+
+## Key Public URLs
+- **Homepage**: https://klixvps.vercel.app/
+- **Pricing & Plans**: https://klixvps.vercel.app/#pricing
+- **Features**: https://klixvps.vercel.app/#features
+- **About Us**: https://klixvps.vercel.app/about
+- **Blog**: https://klixvps.vercel.app/blog
+- **Contact**: https://klixvps.vercel.app/contact
+- **Help Center**: https://klixvps.vercel.app/help
+- **System Status**: https://klixvps.vercel.app/status
+- **Login**: https://klixvps.vercel.app/login
+- **Register**: https://klixvps.vercel.app/register
+
+## Legal & Compliance
+- **Terms of Service**: https://klixvps.vercel.app/terms
+- **Privacy Policy**: https://klixvps.vercel.app/privacy
+- **Refund Policy**: https://klixvps.vercel.app/refund-policy
+- **SLA (99.9% Uptime)**: https://klixvps.vercel.app/sla
+- **Egyptian Consumer Protection Law 181/2018 Compliant**
+
+## Support Channels
+- **Ticket System**: Available in user dashboard (24/7 Arabic support)
+- **Email**: support@klix.eg
+- **Billing**: billing@klix.eg
+- **Abuse Reports**: abuse@klix.eg
+- **Careers**: careers@klix.eg
+
+## Technical Specifications
+- **API**: RESTful endpoints at `/api/*` (rate limited: 30 req/min for server actions)
+- **Authentication**: Supabase JWT tokens, middleware-protected routes
+- **Rate Limiting**: Per-IP limits (auth: 10/15min, orders: 5/min, servers: 30/min)
+- **Security**: CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy headers
+
+## Sitemap & Robots
+- **Sitemap**: https://klixvps.vercel.app/sitemap.xml
+- **Robots.txt**: https://klixvps.vercel.app/robots.txt
+- **Crawl Policy**: Public pages indexable; /admin, /dashboard, /api, /checkout disallowed
+
+## Company
+KLIX Cloud VPS Platform
+Egypt
+Website: https://klixvps.vercel.app
