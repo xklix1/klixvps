@@ -34,10 +34,10 @@ export function Tooltip({ content, children, side = 'top', delay = 200, classNam
   };
 
   const arrowClasses = {
-    top: 'border-t-slate-800 bottom-[-4px] left-1/2 -translate-x-1/2',
-    bottom: 'border-b-slate-800 top-[-4px] left-1/2 -translate-x-1/2',
-    left: 'border-l-slate-800 right-[-4px] top-1/2 -translate-y-1/2',
-    right: 'border-r-slate-800 left-[-4px] top-1/2 -translate-y-1/2',
+    top: 'border-t-border bottom-[-4px] left-1/2 -translate-x-1/2',
+    bottom: 'border-b-border top-[-4px] left-1/2 -translate-x-1/2',
+    left: 'border-l-border right-[-4px] top-1/2 -translate-y-1/2',
+    right: 'border-r-border left-[-4px] top-1/2 -translate-y-1/2',
   };
 
   return (
@@ -52,7 +52,7 @@ export function Tooltip({ content, children, side = 'top', delay = 200, classNam
       {isVisible && (
         <div
           className={cn(
-            'absolute z-50 px-3 py-2 text-xs font-medium text-white bg-slate-800 border border-slate-700 rounded-lg shadow-lg whitespace-nowrap animate-in',
+            'absolute z-50 px-3 py-2 text-xs font-medium text-foreground bg-card border border-border rounded-md shadow-lg whitespace-nowrap animate-in',
             sideClasses[side],
             className
           )}

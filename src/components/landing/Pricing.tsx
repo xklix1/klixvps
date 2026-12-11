@@ -56,9 +56,16 @@ export function Pricing({ initialPlans }: PricingProps) {
     { icon: Activity, label: 'النطاق الترددي', getValue: (p: Plan) => p.bandwidth },
   ];
 
+  const includedFeatures = [
+    { icon: Check, label: 'حماية Anti-DDoS' },
+    { icon: Check, label: 'وصول جذر كامل' },
+    { icon: Check, label: 'نسخ احتياطية يومية' },
+    { icon: Check, label: 'سعة 99.9%' },
+  ];
+
   if (loading) {
     return (
-      <section id='pricing' className='py-20 lg:py-28' aria-labelledby='pricing-title'>
+      <section id='pricing' className='py-16 lg:py-24' aria-labelledby='pricing-title'>
         <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
           <div className='text-center max-w-3xl mx-auto mb-16'>
             <Skeleton className='h-8 w-48 mx-auto' variant='text' />
@@ -81,20 +88,20 @@ export function Pricing({ initialPlans }: PricingProps) {
 
   if (error || !plans || plans.length === 0) {
     return (
-      <section id='pricing' className='py-20 lg:py-28' aria-labelledby='pricing-title'>
+      <section id='pricing' className='py-16 lg:py-24' aria-labelledby='pricing-title'>
         <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
           <div className='text-center max-w-3xl mx-auto mb-16'>
-            <h2 id='pricing-title' className='text-3xl sm:text-4xl font-bold text-white mb-4'>
-              باقات <span className='text-brand-400'>مرنة</span> لكل احتياج
+            <h2 id='pricing-title' className='text-3xl sm:text-4xl font-bold text-foreground mb-4'>
+              باقات <span className='text-primary'>مرنة</span> لكل احتياج
             </h2>
-            <p className='text-lg text-slate-400'>
+            <p className='text-lg text-muted-foreground'>
               اختر الباقة المناسبة لمشروعك. جميع الأسعار بالجنيه المصري شاملة الضريبة.
             </p>
           </div>
           <Card className='text-center py-12 px-8' variant='outlined'>
-            <Server className='h-12 w-12 text-slate-500 mx-auto mb-4' />
-            <h3 className='text-lg font-semibold text-white mb-2'>{error ? 'حدث خطأ' : 'لا توجد باقات متاحة حالياً'}</h3>
-            <p className='text-slate-400 mb-6'>
+            <Server className='h-12 w-12 text-muted-foreground mx-auto mb-4' />
+            <h3 className='text-lg font-semibold text-foreground mb-2'>{error ? 'حدث خطأ' : 'لا توجد باقات متاحة حالياً'}</h3>
+            <p className='text-muted-foreground mb-6'>
               {error ? 'تعذر تحميل الباقات. يرجى المحاولة مرة أخرى لاحقاً.' : 'تواصل مع فريق المبيعات للحصول على عرض مخصص.'}
             </p>
             <Button variant='outline' onClick={() => window.location.reload()}>
@@ -107,13 +114,13 @@ export function Pricing({ initialPlans }: PricingProps) {
   }
 
   return (
-    <section id='pricing' className='py-20 lg:py-28' aria-labelledby='pricing-title'>
+    <section id='pricing' className='py-16 lg:py-24' aria-labelledby='pricing-title'>
       <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
         <div className='text-center max-w-3xl mx-auto mb-16'>
-          <h2 id='pricing-title' className='text-3xl sm:text-4xl font-bold text-white mb-4'>
-            باقات <span className='text-brand-400'>مرنة</span> لكل احتياج
+          <h2 id='pricing-title' className='text-3xl sm:text-4xl font-bold text-foreground mb-4'>
+            باقات <span className='text-primary'>مرنة</span> لكل احتياج
           </h2>
-          <p className='text-lg text-slate-400'>
+          <p className='text-lg text-muted-foreground'>
             اختر الباقة المناسبة لمشروعك. جميع الأسعار بالجنيه المصري شاملة الضريبة.
           </p>
         </div>
@@ -122,28 +129,28 @@ export function Pricing({ initialPlans }: PricingProps) {
           {plans.map((plan) => (
             <Card
               key={plan.id}
-              className='relative flex flex-col h-full group hover:border-brand-500/30 transition-colors'
+              className='relative flex flex-col h-full group hover:border-primary/30 transition-colors'
               padding='lg'
             >
               <div className='mb-4'>
-                <h3 className='text-xl font-bold text-white'>{plan.name}</h3>
-                <p className='text-slate-400 text-sm mt-1'>الباقة المثالية للمشاريع المتوسطة</p>
+                <h3 className='text-xl font-bold text-foreground'>{plan.name}</h3>
+                <p className='text-muted-foreground text-sm'>الباقة المثالية للمشاريع المتوسطة</p>
               </div>
 
               <div className='mb-6 flex items-baseline gap-1'>
-                <span className='text-4xl font-bold text-white dir-ltr font-mono tabular-nums'>
+                <span className='text-4xl font-bold text-foreground dir-ltr font-mono tabular-nums'>
                   {formatPriceEGP(plan.price_egp).replace('EGP', '').trim()}
                 </span>
-                <span className='text-slate-400 text-sm self-end mb-1'>/ شهر</span>
+                <span className='text-muted-foreground text-sm self-end mb-1'>/ شهر</span>
               </div>
 
               <ul className='space-y-3 mb-6 flex-1' role='list'>
                 {planFeatures.map((feature) => (
                   <li key={feature.label} className='flex items-center gap-3'>
-                    <feature.icon className='h-5 w-5 text-brand-400 flex-shrink-0' aria-hidden='true' />
+                    <feature.icon className='h-5 w-5 text-primary flex-shrink-0' aria-hidden='true' />
                     <div>
-                      <span className='text-sm text-slate-400'>{feature.label}</span>
-                      <span className='ml-2 text-sm font-medium text-white dir-ltr font-mono tabular-nums'>
+                      <span className='text-sm text-muted-foreground'>{feature.label}</span>
+                      <span className='ml-2 text-sm font-medium text-foreground dir-ltr font-mono tabular-nums'>
                         {feature.getValue(plan)}
                       </span>
                     </div>
@@ -151,12 +158,14 @@ export function Pricing({ initialPlans }: PricingProps) {
                 ))}
               </ul>
 
-              <div className='border-t border-slate-800 pt-4'>
-                <ul className='space-y-2 mb-6 text-sm text-slate-400' role='list'>
-                  <li className='flex items-center gap-2'><Check className='h-4 w-4 text-green-400 flex-shrink-0' /> حماية Anti-DDoS</li>
-                  <li className='flex items-center gap-2'><Check className='h-4 w-4 text-green-400 flex-shrink-0' /> وصول جذر كامل</li>
-                  <li className='flex items-center gap-2'><Check className='h-4 w-4 text-green-400 flex-shrink-0' /> نسخ احتياطية يومية</li>
-                  <li className='flex items-center gap-2'><Check className='h-4 w-4 text-green-400 flex-shrink-0' /> سعة 99.9%</li>
+              <div className='border-t border-border pt-4'>
+                <ul className='space-y-2 mb-6 text-sm text-muted-foreground' role='list'>
+                  {includedFeatures.map((feature) => (
+                    <li key={feature.label} className='flex items-center gap-2'>
+                      <feature.icon className='h-4 w-4 text-green-400 flex-shrink-0' />
+                      {feature.label}
+                    </li>
+                  ))}
                 </ul>
 
                 <Link href={'/checkout/' + plan.id} className='block'>
@@ -171,8 +180,8 @@ export function Pricing({ initialPlans }: PricingProps) {
         </div>
 
         <div className='mt-12 text-center'>
-          <p className='text-slate-400 mb-4'>
-            تحتاج موارد مخصصة؟ <a href='/contact' className='text-brand-400 hover:text-brand-300 underline'>تواصل معنا</a> لعرض أسعار المؤسسات.
+          <p className='text-muted-foreground mb-4'>
+            تحتاج موارد مخصصة؟ <Link href='/contact' className='text-primary hover:underline'>تواصل معنا</Link> لعرض أسعار المؤسسات.
           </p>
         </div>
       </div>

@@ -4,7 +4,6 @@ import { Fragment, ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
-import { Button } from './Button';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -62,25 +61,25 @@ export function Modal({
       <div className="flex min-h-full items-center justify-center p-4">
         <div
           onClick={handleOverlayClick}
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity animate-in"
+          className="fixed inset-0 bg-black/60 transition-opacity animate-in"
           aria-hidden="true"
         />
         <div
           className={cn(
-            'relative w-full bg-slate-900 border border-slate-800 rounded-xl shadow-2xl animate-in',
+            'relative w-full bg-card border border-border rounded-lg shadow-2xl animate-in',
             sizes[size]
           )}
         >
           {(title || showCloseButton) && (
-            <div className="flex items-start justify-between p-6 border-b border-slate-800">
+            <div className="flex items-start justify-between p-6 border-b border-border">
               <div>
                 {title && (
-                  <h2 id="modal-title" className="text-lg font-semibold text-white">
+                  <h2 id="modal-title" className="text-lg font-semibold text-foreground">
                     {title}
                   </h2>
                 )}
                 {description && (
-                  <p id="modal-description" className="mt-1 text-sm text-slate-400">
+                  <p id="modal-description" className="mt-1 text-sm text-muted-foreground">
                     {description}
                   </p>
                 )}
@@ -88,7 +87,7 @@ export function Modal({
               {showCloseButton && (
                 <button
                   onClick={onClose}
-                  className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                  className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                   aria-label="إغلاق النافذة"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />

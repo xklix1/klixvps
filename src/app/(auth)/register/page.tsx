@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
-import { Eye, EyeOff, Mail, Lock, User } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, User, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
@@ -24,29 +24,33 @@ export default function RegisterPage() {
     email: '',
     password: '',
     confirmPassword: '',
+    termsAccepted: false,
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const validateField = (name: keyof RegisterInput, value: string) => {
-    const validators: Record<keyof RegisterInput, (v: string) => string | null> = {
+  const validateField = (name: keyof RegisterInput, value: string | boolean) => {
+    const validators: Record<keyof RegisterInput, (v: string | boolean) => string | null> = {
       full_name: (v) => {
-        if (v.trim().length < 2) return 'الاسم الكامل يجب أن يكون حرفين على الأقل';
-        if (v.length > 100) return 'الاسم الكامل طويل جداً';
-        if (!/^[\p{L}\p{M}\s'.-]+$/u.test(v)) return 'الاسم يحتوي على حروف غير مسموحة';
+        const str = String(v);
+        if (str.trim().length < 2) return 'الاسم الكامل يجب أن يكون حرفين على الأقل';
+        if (str.length > 100) return 'الاسم الكامل طويل جداً';
+        if (!/^[\p{L}\p{M}\s'.-]+$/u.test(str)) return 'الاسم يحتوي على حروف غير مسموحة';
         return null;
       },
-      email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? null : 'بريد إلكتروني غير صالح'),
+      email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v)) ? null : 'بريد إلكتروني غير صالح'),
       password: (v) => {
-        if (v.length < 8) return 'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
-        if (v.length > 128) return 'كلمة المرور طويلة جداً';
-        if (!/[A-Z]/.test(v)) return 'يجب أن تحتوي على حرف كبير واحد على الأقل';
-        if (!/[a-z]/.test(v)) return 'يجب أن تحتوي على حرف صغير واحد على الأقل';
-        if (!/[0-9]/.test(v)) return 'يجب أن تحتوي على رقم واحد على الأقل';
+        const str = String(v);
+        if (str.length < 8) return 'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
+        if (str.length > 128) return 'كلمة المرور طويلة جداً';
+        if (!/[A-Z]/.test(str)) return 'يجب أن تحتوي على حرف كبير واحد على الأقل';
+        if (!/[a-z]/.test(str)) return 'يجب أن تحتوي على حرف صغير واحد على الأقل';
+        if (!/[0-9]/.test(str)) return 'يجب أن تحتوي على رقم واحد على الأقل';
         return null;
       },
-      confirmPassword: (v) => (v ? null : 'تأكيد كلمة المرور مطلوب'),
+      confirmPassword: (v) => (String(v) ? null : 'تأكيد كلمة المرور مطلوب'),
+      termsAccepted: (v) => (v === true ? null : 'يجب الموافقة على الشروط والأحكام وسياسة الخصوصية'),
     };
 
     const msg = validators[name](value);
@@ -66,8 +70,8 @@ export default function RegisterPage() {
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value } as RegisterInput));
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value } as RegisterInput));
   };
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -220,6 +224,31 @@ export default function RegisterPage() {
                 disabled={loading}
                 leftIcon={<Lock className='h-5 w-5 text-slate-400' />}
               />
+
+              <div className='flex items-start gap-3'>
+                <input
+                  type='checkbox'
+                  id='termsAccepted'
+                  name='termsAccepted'
+                  checked={formData.termsAccepted}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, termsAccepted: e.target.checked }))}
+                  required
+                  className='mt-2 w-4 h-4 rounded border-slate-600 text-brand-500 focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 focus:ring-offset-slate-950'
+                  aria-describedby='terms-description'
+                />
+                <label htmlFor='termsAccepted' className='text-sm text-slate-300 leading-relaxed'>
+                  أوافق على <Link href='/terms' className='text-brand-400 hover:underline underline'>الشروط والأحكام</Link>،
+                  <Link href='/privacy' className='text-brand-400 hover:underline underline'>سياسة الخصوصية</Link>،
+                  و <Link href='/refund' className='text-brand-400 hover:underline underline'>سياسة الاسترداد</Link>
+                  <span id='terms-description' className='sr-only'>يجب الموافقة على الشروط والأحكام وسياسة الخصوصية والاسترجاع للمتابعة</span>
+                </label>
+              </div>
+              {errors.termsAccepted && (
+                <p className='text-sm text-red-400 flex items-center gap-1' role='alert'>
+                  <AlertCircle className='h-4 w-4' />
+                  {errors.termsAccepted}
+                </p>
+              )}
 
               <Button type='submit' className='w-full' loading={loading}>
                 إنشاء حساب

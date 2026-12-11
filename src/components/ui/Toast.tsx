@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useState, useCallback, ReactNode } from 'react';
+import { useState, useCallback, ReactNode, createContext, useContext } from 'react';
 import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -67,17 +67,17 @@ function ToastContainer({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id
   if (toasts.length === 0) return null;
 
   const icons = {
-    success: <CheckCircle className="h-5 w-5 text-green-400" />,
-    error: <AlertCircle className="h-5 w-5 text-red-400" />,
-    warning: <AlertTriangle className="h-5 w-5 text-yellow-400" />,
-    info: <Info className="h-5 w-5 text-brand-400" />,
+    success: <CheckCircle className="h-5 w-5 text-green-400 dark:text-green-300" />,
+    error: <AlertCircle className="h-5 w-5 text-red-400 dark:text-red-300" />,
+    warning: <AlertTriangle className="h-5 w-5 text-yellow-400 dark:text-yellow-300" />,
+    info: <Info className="h-5 w-5 text-primary dark:text-primary" />,
   };
 
   const bgColors = {
     success: 'bg-green-500/10 border-green-500/20',
     error: 'bg-red-500/10 border-red-500/20',
     warning: 'bg-yellow-500/10 border-yellow-500/20',
-    info: 'bg-brand-500/10 border-brand-500/20',
+    info: 'bg-primary/10 border-primary/20',
   };
 
   return (
@@ -91,22 +91,22 @@ function ToastContainer({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id
         <div
           key={toast.id}
           className={cn(
-            'flex items-start gap-3 p-4 rounded-xl border shadow-xl animate-in backdrop-blur-sm',
+            'flex items-start gap-3 p-4 rounded-lg border shadow-xl animate-in',
             bgColors[toast.type],
-            'bg-slate-900/80'
+            'bg-card/80 backdrop-blur-sm'
           )}
           role="alert"
         >
           <div className="flex-shrink-0 mt-0.5">{icons[toast.type]}</div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-white">{toast.title}</p>
+            <p className="text-sm font-medium text-foreground">{toast.title}</p>
             {toast.message && (
-              <p className="mt-1 text-sm text-slate-400">{toast.message}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{toast.message}</p>
             )}
             {toast.action && (
               <button
                 onClick={toast.action.onClick}
-                className="mt-2 text-sm font-medium text-brand-400 hover:text-brand-300 underline"
+                className="mt-2 text-sm font-medium text-primary hover:text-primary/80 underline"
               >
                 {toast.action.label}
               </button>
@@ -114,7 +114,7 @@ function ToastContainer({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id
           </div>
           <button
             onClick={() => onDismiss(toast.id)}
-            className="flex-shrink-0 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+            className="flex-shrink-0 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent"
             aria-label="إخفاء الإشعار"
           >
             <X className="h-4 w-4" />
@@ -124,5 +124,3 @@ function ToastContainer({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id
     </div>
   );
 }
-
-import { createContext, useContext } from 'react';

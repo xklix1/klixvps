@@ -22,7 +22,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className='w-full'>
         {label && (
-          <label htmlFor={selectId} className='block text-sm font-medium text-slate-300 mb-1.5'>
+          <label htmlFor={selectId} className='block text-sm font-medium text-muted-foreground mb-1.5'>
             {label}
           </label>
         )}
@@ -30,12 +30,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           id={selectId}
           className={cn(
-            'w-full px-4 py-2.5 bg-slate-900 border rounded-lg text-white',
-            'transition-all duration-200 appearance-none',
-            'focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent',
+            'w-full px-4 py-2.5 bg-background border rounded-md text-foreground appearance-none',
+            'transition-colors duration-150',
+            'focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent',
             'disabled:opacity-50 disabled:cursor-not-allowed',
-            error && 'border-red-500 focus:ring-red-500',
-            !error && 'border-slate-700 hover:border-slate-600',
+            error && 'border-destructive focus:ring-destructive',
+            !error && 'border-border hover:border-muted-foreground/50',
             className
           )}
           aria-invalid={error ? 'true' : 'false'}
@@ -54,12 +54,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ))}
         </select>
         {error && (
-          <p id={selectId + '-error'} className='mt-1.5 text-sm text-red-400' role='alert'>
+          <p id={selectId + '-error'} className='mt-1.5 text-sm text-destructive' role='alert'>
             {error}
           </p>
         )}
         {hint && !error && (
-          <p id={selectId + '-hint'} className='mt-1.5 text-sm text-slate-500'>
+          <p id={selectId + '-hint'} className='mt-1.5 text-sm text-muted-foreground'>
             {hint}
           </p>
         )}

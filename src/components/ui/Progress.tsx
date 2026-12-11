@@ -15,7 +15,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
     const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
 
     const variants = {
-      default: 'bg-brand-500',
+      default: 'bg-primary',
       success: 'bg-green-500',
       warning: 'bg-yellow-500',
       danger: 'bg-red-500',
@@ -37,9 +37,9 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       <div ref={ref} className={cn('w-full', className)} {...props}>
         {(showLabel || label) && (
           <div className='flex items-center justify-between mb-1.5'>
-            <span className='text-sm font-medium text-slate-300'>{label ?? 'التقدم'}</span>
+            <span className='text-sm font-medium text-muted-foreground'>{label ?? 'التقدم'}</span>
             {showLabel && (
-              <span className='text-sm font-mono tabular-nums text-slate-400 dir-ltr'>
+              <span className='text-sm font-mono tabular-nums text-muted-foreground dir-ltr'>
                 {Math.round(percentage)}%
               </span>
             )}
@@ -47,7 +47,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
         )}
         <div
           className={cn(
-            'w-full bg-slate-800 rounded-full overflow-hidden',
+            'w-full bg-muted rounded-md overflow-hidden',
             trackSizes[size]
           )}
           role='progressbar'
@@ -58,7 +58,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
         >
           <div
             className={cn(
-              'h-full rounded-full transition-all duration-500 ease-out',
+              'h-full rounded-md transition-all duration-500 ease-out',
               variants[variant],
               size === 'sm' && 'min-w-[8px]'
             )}

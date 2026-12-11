@@ -24,10 +24,15 @@ export const registerSchema = z
       .regex(/[a-z]/, { message: 'يجب أن تحتوي على حرف صغير واحد على الأقل' })
       .regex(/[0-9]/, { message: 'يجب أن تحتوي على رقم واحد على الأقل' }),
     confirmPassword: z.string(),
+    termsAccepted: z.boolean(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'كلمتا المرور غير متطابقتين',
     path: ['confirmPassword'],
+  })
+  .refine((data) => data.termsAccepted === true, {
+    message: 'يجب الموافقة على الشروط والأحكام وسياسة الخصوصية',
+    path: ['termsAccepted'],
   });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
@@ -57,6 +62,10 @@ export const checkoutSchema = z.object({
     .refine((file) => file.size <= RECEIPT_MAX_SIZE, {
       message: 'حجم الملف يتجاوز الحد المسموح (' + RECEIPT_MAX_SIZE / 1024 / 1024 + ' ميجابايت)',
     }),
+  termsAccepted: z.boolean(),
+}).refine((data) => data.termsAccepted === true, {
+  message: 'يجب الموافقة على الشروط والأحكام وسياسة الخصوصية والاسترجاع',
+  path: ['termsAccepted'],
 });
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;

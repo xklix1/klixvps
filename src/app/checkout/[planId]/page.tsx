@@ -40,6 +40,7 @@ export default function CheckoutPage() {
     osTemplate: OS_TEMPLATES[0],
     hostname: '',
     paymentMethod: PAYMENT_METHODS[0].value,
+    termsAccepted: false,
   });
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
@@ -476,6 +477,31 @@ export default function CheckoutPage() {
                   </p>
                 )}
               </div>
+
+              <div className='flex items-start gap-3'>
+                <input
+                  type='checkbox'
+                  id='termsAccepted'
+                  name='termsAccepted'
+                  checked={formData.termsAccepted}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, termsAccepted: e.target.checked }))}
+                  required
+                  className='mt-2 w-4 h-4 rounded border-slate-600 text-brand-500 focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 focus:ring-offset-slate-950'
+                  aria-describedby='checkout-terms-description'
+                />
+                <label htmlFor='termsAccepted' className='text-sm text-slate-300 leading-relaxed'>
+                  أوافق على <Link href='/terms' className='text-brand-400 hover:underline underline'>الشروط والأحكام</Link>،
+                  <Link href='/privacy' className='text-brand-400 hover:underline underline'>سياسة الخصوصية</Link>،
+                  و <Link href='/refund' className='text-brand-400 hover:underline underline'>سياسة الاسترداد</Link>
+                  <span id='checkout-terms-description' className='sr-only'>يجب الموافقة على الشروط والأحكام وسياسة الخصوصية والاسترجاع للمتابعة</span>
+                </label>
+              </div>
+              {errors.termsAccepted && (
+                <p className='text-sm text-red-400 flex items-center gap-1' role='alert'>
+                  <AlertCircle className='h-4 w-4' />
+                  {errors.termsAccepted}
+                </p>
+              )}
 
               <Button type='submit' className='w-full' size='lg' loading={submitting}>
                 {submitting ? (

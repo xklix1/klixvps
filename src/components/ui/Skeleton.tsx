@@ -19,7 +19,7 @@ export function Skeleton({
   if (variant === 'circular') {
     return (
       <div
-        className={cn('animate-pulse rounded-full bg-slate-800', className)}
+        className={cn('animate-pulse rounded-full bg-muted', className)}
         style={{ width, height }}
         {...props}
       />
@@ -29,7 +29,7 @@ export function Skeleton({
   if (variant === 'rectangular') {
     return (
       <div
-        className={cn('animate-pulse rounded-lg bg-slate-800', className)}
+        className={cn('animate-pulse rounded-md bg-muted', className)}
         style={{ width, height }}
         {...props}
       />
@@ -43,7 +43,7 @@ export function Skeleton({
         <div
           key={i}
           className={cn(
-            'animate-pulse h-4 rounded bg-slate-800',
+            'animate-pulse h-4 rounded bg-muted',
             i === lines - 1 && 'w-3/4',
             'w-full'
           )}

@@ -11,7 +11,7 @@ export const Separator = forwardRef<HTMLHRElement, SeparatorProps>(
     <hr
       ref={ref}
       className={cn(
-        'border-slate-800',
+        'border-border',
         orientation === 'horizontal' ? 'w-full' : 'h-full',
         className
       )}

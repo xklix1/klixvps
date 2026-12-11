@@ -2,33 +2,32 @@
 import { cn } from '@/lib/utils';
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  variant?: 'default' | 'success' | 'warning' | 'danger' | 'info' | 'outline';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: 'default' | 'success' | 'warning' | 'danger' | 'outline' | 'info';
+  size?: 'sm' | 'md';
   dot?: boolean;
 }
 
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
   ({ className, variant = 'default', size = 'md', dot, children, ...props }, ref) => {
     const variants = {
-      default: 'bg-slate-700 text-slate-200',
-      success: 'bg-green-500/20 text-green-400 border border-green-500/30',
-      warning: 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30',
-      danger: 'bg-red-500/20 text-red-400 border border-red-500/30',
-      info: 'bg-brand-500/20 text-brand-400 border border-brand-500/30',
-      outline: 'bg-transparent text-slate-300 border border-slate-600',
+      default: 'bg-muted text-muted-foreground',
+      success: 'bg-green-500/15 text-green-400 dark:text-green-300 border border-green-500/30',
+      warning: 'bg-yellow-500/15 text-yellow-400 dark:text-yellow-300 border border-yellow-500/30',
+      danger: 'bg-red-500/15 text-red-400 dark:text-red-300 border border-red-500/30',
+      outline: 'bg-transparent text-foreground border border-border',
+      info: 'bg-primary/15 text-primary dark:text-primary border border-primary/30',
     };
 
     const sizes = {
       sm: 'px-2 py-0.5 text-xs gap-1',
       md: 'px-2.5 py-1 text-xs gap-1.5',
-      lg: 'px-3 py-1.5 text-sm gap-2',
     };
 
     return (
       <span
         ref={ref}
         className={cn(
-          'inline-flex items-center font-medium rounded-full',
+          'inline-flex items-center font-medium rounded-md',
           variants[variant],
           sizes[size],
           className
@@ -42,9 +41,8 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
               variant === 'success' && 'bg-green-400',
               variant === 'warning' && 'bg-yellow-400',
               variant === 'danger' && 'bg-red-400',
-              variant === 'info' && 'bg-brand-400',
-              variant === 'default' && 'bg-slate-400',
-              variant === 'outline' && 'bg-slate-400'
+              variant === 'default' && 'bg-muted-foreground',
+              variant === 'outline' && 'bg-muted-foreground'
             )}
             aria-hidden="true"
           />

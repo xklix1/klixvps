@@ -25,20 +25,20 @@ export function Breadcrumbs({ items, className = '' }: BreadcrumbsProps) {
           <li key={item.label} className='flex items-center gap-2'>
             {index > 0 && (
               <ChevronLeft
-                className='h-4 w-4 text-slate-500 flex-shrink-0'
+                className='h-4 w-4 text-muted-foreground flex-shrink-0'
                 aria-hidden='true'
               />
             )}
             {item.href ? (
               <Link
                 href={item.href}
-                className='flex items-center gap-1.5 text-slate-400 hover:text-white transition-colors'
+                className='flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors'
               >
                 {item.icon && <item.icon className='h-3.5 w-3.5' aria-hidden='true' />}
                 <span>{item.label}</span>
               </Link>
             ) : (
-              <span className='flex items-center gap-1.5 text-white font-medium'>
+              <span className='flex items-center gap-1.5 text-foreground font-medium'>
                 {item.icon && <item.icon className='h-3.5 w-3.5' aria-hidden='true' />}
                 <span>{item.label}</span>
               </span>
